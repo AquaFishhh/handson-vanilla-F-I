@@ -1,5 +1,7 @@
 package com.pockyl.handson_vanilla.client;
 
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LecternBlock;
@@ -224,6 +226,22 @@ public final class HandsOnVanillaClient {
                 .openWhen((player, pos, state) -> VanillaConfig.cartographyTable())
                 .register();
         DiegesisClient.registerBehavior(HandsOnVanilla.id("cartography_table"), view -> new CartographyTableBehavior());
+        // A ridden animal's inventory, as the game opens it (shift + use, or the inventory key in the saddle): saddle, armour or
+        // carpet and chest put on by hand at the animal itself. Never on the use: the server's opening of the inventory opens it.
+        Diegesis.station(HandsOnVanilla.id("mount"))
+                .entities(EntityType.HORSE, EntityType.DONKEY, EntityType.MULE, EntityType.LLAMA, EntityType.TRADER_LLAMA,
+                        EntityType.CAMEL, EntityType.SKELETON_HORSE, EntityType.ZOMBIE_HORSE)
+                .whenEntity(entity -> entity instanceof AbstractHorse horse && !horse.isBaby())
+                // The game's reach to an animal from its saddle or beside its widest body (a camel's); it stays open to 8 blocks.
+                .reach(6.0)
+                .followEntity()
+                .schema(StationSchema.builder().slots(MountBehavior.SADDLE, 1).slots(MountBehavior.ARMOR, 1)
+.build())
+                .menu(MenuBinding.mount().slots(MountBehavior.SADDLE, 0, 1).slots(MountBehavior.ARMOR, 1, 1)
+.build())
+                .openWhenEntity((player, entity) -> VanillaConfig.mounts())
+                .register();
+        DiegesisClient.registerBehavior(HandsOnVanilla.id("mount"), view -> new MountBehavior());
         // A recipe viewer's page opened by its key over an item at a station keeps the station; leaving it is back at the station.
         DiegesisClient.registerChildScreen(screen -> {
             String name = screen.getClass().getName();

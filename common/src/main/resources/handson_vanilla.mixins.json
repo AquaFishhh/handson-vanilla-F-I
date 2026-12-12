@@ -18,7 +18,13 @@
     "ScreenShownMixin",
     "SmokerParticlesMixin",
     "StationInputMixin",
-    "StationRenderersMixin"
+    "StationRenderersMixin",
+    "CamelModelAccessor",
+    "HorseModelAccessor",
+    "ModelPartChildrenAccessor",
+    "MountArmorPreviewMixin",
+    "MountCarpetPreviewMixin",
+    "MountSaddlePreviewMixin"
   ],
   "injectors": {
     "defaultRequire": 0

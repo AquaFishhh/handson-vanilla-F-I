@@ -83,10 +83,18 @@ public final class StationHover {
         return station;
     }
 
-    /** Whether {@code screen} is the screen of a station of this mod being worked at. */
+    /** Whether {@code screen} is the screen of a station of this mod being worked at that shows recipe viewers. */
     public static boolean isOurs(Screen screen) {
-        return DiegesisClient.isStationScreen(screen) && DiegesisClient.focusedStation()
-                .map(view -> view.type().id().getNamespace().equals(com.pockyl.handson_vanilla.HandsOnVanilla.MOD_ID)).orElse(false);
+        return DiegesisClient.isStationScreen(screen) && DiegesisClient.focusedStation().map(StationHover::showsViewers).orElse(false);
+    }
+
+    /**
+     * Whether recipe viewers (JEI, EMI) show at {@code view}: at every station of this mod but an animal's, where nothing is
+     * crafted and their list would only cover the animal.
+     */
+    public static boolean showsViewers(StationView view) {
+        ResourceLocation id = view.type().id();
+        return id.getNamespace().equals(com.pockyl.handson_vanilla.HandsOnVanilla.MOD_ID) && !id.getPath().equals("mount");
     }
 
     private static final class MenuScreen extends AbstractContainerScreen<AbstractContainerMenu> {

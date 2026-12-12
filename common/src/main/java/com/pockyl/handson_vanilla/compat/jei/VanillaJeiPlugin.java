@@ -70,8 +70,7 @@ public final class VanillaJeiPlugin implements IModPlugin {
     private static void registerStationScreen(IGuiHandlerRegistration registration) {
         Class<Screen> station = (Class) DiegesisClient.stationScreenClass();
         registration.addGuiScreenHandler(station, screen -> {
-            boolean ours = DiegesisClient.focusedStation()
-                    .map(view -> view.type().id().getNamespace().equals(HandsOnVanilla.MOD_ID)).orElse(false);
+            boolean ours = DiegesisClient.focusedStation().map(StationHover::showsViewers).orElse(false);
             // From the click on: while the camera flies, the middle is where the table will be once it is there, so the list
             // takes its place at once and slides in with the camera (ViewerSlide) instead of following the table across the screen.
             if (!ours) {
