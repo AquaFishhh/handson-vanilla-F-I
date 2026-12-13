@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.0+1.21.1] - Unreleased
 - Horses, donkeys, mules, llamas and camels get their own station: shift + use on a tamed one, or the inventory key in the saddle, brings the camera to its side instead of the screen.
 - Carry a saddle, horse armour or a carpet to the animal and you see it on it before you click. The saddle swings onto its back, the animal shakes under new armour, and a click takes them off again.
 - A click on the chest of a donkey, mule or llama opens its usual inventory screen.
