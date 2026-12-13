@@ -236,10 +236,14 @@ public final class HandsOnVanillaClient {
                 .reach(6.0)
                 .followEntity()
                 .schema(StationSchema.builder().slots(MountBehavior.SADDLE, 1).slots(MountBehavior.ARMOR, 1)
-.build())
+                        .slots(MountBehavior.EXTRA, MountCompat.MAX_EXTRAS).build())
+                // The places other mods add to the animal's inventory (Horseman's lead, More Banner Features' banner,
+                // Horseshoes), wherever in the menu they are.
                 .menu(MenuBinding.mount().slots(MountBehavior.SADDLE, 0, 1).slots(MountBehavior.ARMOR, 1, 1)
-.build())
-                .openWhenEntity((player, entity) -> VanillaConfig.mounts())
+                        .mountExtras(MountBehavior.EXTRA, MountCompat.MAX_EXTRAS).build())
+                // Another mod's menu, or additions to the game's horse screen the station cannot show: that screen opens
+                // instead (MountCompat).
+                .openWhenEntity((player, entity) -> VanillaConfig.mounts() && MountCompat.takes(player, entity))
                 .register();
         DiegesisClient.registerBehavior(HandsOnVanilla.id("mount"), view -> new MountBehavior());
         // A recipe viewer's page opened by its key over an item at a station keeps the station; leaving it is back at the station.

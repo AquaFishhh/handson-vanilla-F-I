@@ -13,10 +13,13 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeableHorseArmorItem;
+import net.minecraft.world.item.HorseArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SaddleItem;
 
+import com.pockyl.handson_vanilla.HandsOnVanilla;
 import com.pockyl.handson_vanilla.mixin.CamelModelAccessor;
 import com.pockyl.handson_vanilla.mixin.HorseModelAccessor;
 import com.pockyl.handson_vanilla.mixin.ModelPartChildrenAccessor;
@@ -34,6 +37,11 @@ public final class MountPreview {
     /** How see-through the preview is when fully shown, and how fast it comes and goes (per second). */
     private static final float ALPHA = 0.7F;
     private static final float FADE = 8.0F;
+    private static final String SADDLE = "saddle";
+    private static final String ARMOR = "armour";
+    private static final String CARPET = "carpet";
+    /** Previews that failed on another mod's model or layer: not drawn again this game. */
+    private static final java.util.Set<String> FAILED = new java.util.HashSet<>();
 
     private static int entity = -1;
     private static ItemStack shown = ItemStack.EMPTY;
@@ -89,63 +97,151 @@ public final class MountPreview {
         return animal.getId() == entity ? strength * ALPHA : 0.0F;
     }
 
-    /** After the animal's own model is drawn: its saddle, see-through, when one is carried to it. */
+    /**
+     * After the animal's own model is drawn: its saddle, see-through, when one is carried to it. Only on the game's own model
+     * classes, from the saddle parts as the game hangs them; another mod's model or parts draw no preview.
+     */
     public static void drawSaddle(Entity animal, EntityModel<?> model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers,
             int light) {
-        if (animal.getId() != entity || !(shown.getItem() instanceof SaddleItem)) {
+        if (animal.getId() != entity || !(shown.getItem() instanceof SaddleItem) || FAILED.contains(SADDLE)) {
             return;
         }
         float alpha = alpha(animal);
         if (alpha <= 0.0F) {
             return;
         }
-        ModelPart[] saddle;
-        List<ModelPart> roots;
-        if (model instanceof HorseModel<?> horse) {
-            HorseModelAccessor parts = (HorseModelAccessor) horse;
-            saddle = parts.handson_vanilla$saddleParts();
-            roots = List.of(parts.handson_vanilla$body(), parts.handson_vanilla$headParts());
-        } else if (model instanceof CamelModel<?> camel) {
-            saddle = ((CamelModelAccessor) camel).handson_vanilla$saddleParts();
-            roots = List.of(camel.root());
-        } else {
+        int depth = 0;
+        try {
+            ModelPart[] saddle;
+            List<ModelPart> roots;
+            if (model instanceof HorseModel<?> horse) {
+                HorseModelAccessor parts = (HorseModelAccessor) horse;
+                saddle = parts.handson_vanilla$saddleParts();
+                roots = List.of(parts.handson_vanilla$body(), parts.handson_vanilla$headParts());
+            } else if (model instanceof CamelModel<?> camel) {
+                saddle = ((CamelModelAccessor) camel).handson_vanilla$saddleParts();
+                roots = List.of(camel.root());
+            } else {
+                return;
+            }
+            VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));
+            int drawn = 0;
+            for (ModelPart part : saddle == null ? new ModelPart[0] : saddle) {
+                List<ModelPart> path = part == null ? null : pathTo(roots, part);
+                if (path == null) {
+                    continue;
+                }
+                pose.pushPose();
+                depth++;
+                for (int i = 0; i < path.size() - 1; i++) {
+                    path.get(i).translateAndRotate(pose);
+                }
+                boolean visible = part.visible;
+                part.visible = true;
+                try {
+                    part.render(pose, buffer, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, alpha);
+                } finally {
+                    part.visible = visible;
+                }
+                pose.popPose();
+                depth--;
+                drawn++;
+            }
+            if (drawn == 0) {
+                // A model mod rebuilt the animal without the game's saddle parts where the game hangs them.
+                fail(SADDLE, "the model of " + animal.getType().toShortString() + " has no saddle parts of the game's", null);
+            }
+        } catch (RuntimeException | LinkageError e) {
+            fail(SADDLE, "drawing it on " + animal.getType().toShortString() + "'s model failed", e);
+        } finally {
+            for (; depth > 0; depth--) {
+                pose.popPose();
+            }
+        }
+    }
+
+    /**
+     * At the head of the game's horse armour layer, whose own {@code model} it draws with: the armour carried to a horse without
+     * any, see-through, dyed as the game dyes it.
+     */
+    public static <T extends net.minecraft.world.entity.animal.horse.AbstractHorse> void drawArmor(T horse, HorseModel<T> model, EntityModel<T> parent,
+            PoseStack pose, MultiBufferSource buffers, int light, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
+            float headYaw, float headPitch) {
+        if (!horse.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty() || FAILED.contains(ARMOR)) {
             return;
         }
-        VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(texture));
-        for (ModelPart part : saddle) {
-            List<ModelPart> path = pathTo(roots, part);
-            if (path == null) {
-                continue;
+        ItemStack carried = armorFor(horse);
+        if (!(carried.getItem() instanceof HorseArmorItem armor)) {
+            return;
+        }
+        float alpha = alpha(horse);
+        if (alpha <= 0.0F) {
+            return;
+        }
+        try {
+            parent.copyPropertiesTo(model);
+            model.prepareMobModel(horse, limbSwing, limbSwingAmount, partialTick);
+            model.setupAnim(horse, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
+            int color = armor instanceof DyeableHorseArmorItem dyed ? dyed.getColor(carried) : 0xFFFFFF;
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(armor.getTexture())), light, OverlayTexture.NO_OVERLAY,
+                    (color >> 16 & 255) / 255.0F, (color >> 8 & 255) / 255.0F, (color & 255) / 255.0F, alpha);
+        } catch (RuntimeException | LinkageError e) {
+            fail(ARMOR, "drawing it on the horse armour layer's model failed", e);
+        }
+    }
+
+    /**
+     * At the head of the game's llama carpet layer, whose own {@code model} it draws with: the carpet carried to a llama without
+     * one, see-through, in its colour.
+     */
+    public static <T extends net.minecraft.world.entity.LivingEntity> void drawCarpet(T llama, EntityModel<T> model, EntityModel<T> parent,
+            PoseStack pose, MultiBufferSource buffers, int light, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw,
+            float headPitch) {
+        if (!(llama instanceof net.minecraft.world.entity.animal.horse.Llama animal) || animal.getSwag() != null || FAILED.contains(CARPET)) {
+            return;
+        }
+        DyeColor color = carpetFor(animal);
+        float alpha = color == null ? 0.0F : alpha(animal);
+        if (alpha <= 0.0F) {
+            return;
+        }
+        try {
+            parent.copyPropertiesTo(model);
+            model.setupAnim(llama, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
+            ResourceLocation texture = new ResourceLocation("textures/entity/llama/decor/" + color.getName() + ".png");
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(texture)), light, OverlayTexture.NO_OVERLAY,
+                    1.0F, 1.0F, 1.0F, alpha);
+        } catch (RuntimeException | LinkageError e) {
+            fail(CARPET, "drawing it on the llama carpet layer's model failed", e);
+        }
+    }
+
+    /**
+     * One preview cannot be drawn on what another mod made of the animal's model or layer: it is off until the game restarts,
+     * said once in the log; the station goes on without it (the item still goes on by a click on the body).
+     */
+    private static void fail(String what, String why, Throwable e) {
+        if (FAILED.add(what)) {
+            if (e == null) {
+                HandsOnVanilla.LOGGER.warn("The mount station's see-through {} is off: {}", what, why);
+            } else {
+                HandsOnVanilla.LOGGER.warn("The mount station's see-through {} is off: {}", what, why, e);
             }
-            pose.pushPose();
-            for (int i = 0; i < path.size() - 1; i++) {
-                path.get(i).translateAndRotate(pose);
-            }
-            boolean visible = part.visible;
-            part.visible = true;
-            part.render(pose, buffer, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, alpha);
-            part.visible = visible;
-            pose.popPose();
         }
     }
 
     /** The horse armour carried to {@code animal}, or empty. */
-    public static ItemStack armorFor(Entity animal) {
+    static ItemStack armorFor(Entity animal) {
         return animal.getId() == entity && shown.getItem() instanceof net.minecraft.world.item.HorseArmorItem ? shown : ItemStack.EMPTY;
     }
 
     /** The carpet's colour carried to {@code animal}, or null. */
-    public static DyeColor carpetFor(Entity animal) {
+    static DyeColor carpetFor(Entity animal) {
         if (animal.getId() != entity || !(shown.getItem() instanceof net.minecraft.world.item.BlockItem block)
                 || !(block.getBlock() instanceof net.minecraft.world.level.block.WoolCarpetBlock carpet)) {
             return null;
         }
         return carpet.getColor();
-    }
-
-    /** How strongly a layer's preview (armour, carpet) is drawn on {@code animal} now. */
-    public static float layerAlpha(Entity animal) {
-        return alpha(animal);
     }
 
     /** The parts from one of {@code roots} down to {@code target}, both ends included, or null. */

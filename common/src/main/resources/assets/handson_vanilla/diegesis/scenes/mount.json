@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/Pocky-l/diegesis/main/docs/schema/scene.schema.json",
-  "$comment": "A ridden animal's inventory (horse, donkey, mule, llama, camel, skeleton and zombie horse), opened as vanilla opens it: shift + use, or the inventory key in the saddle. The animal is the station; it stands still while worked (held by a server with the library). Places are written for a horse seen from its left (-X); MountBehavior moves them to the animal's own body (scale and shape per kind), hides those it does not use, and mirrors the camera and places when the player is on its right. Nothing is drawn on the animal for its places: saddle (its back) and armor (its flank; a llama's carpet) are hit boxes for taking off, saddle_zone and armor_zone take what the hand brings on a click anywhere on the body; while a saddle, armour or carpet is carried, MountPreview draws it on the animal see-through, where it will sit. chest: the chest on the flank; a click opens the game's own screen of the animal's inventory over the same menu. Saddle, armour and carpet land with a gesture of the animal's own model: saddle_on_plus and saddle_on_minus throw the saddle onto the back from the camera's side (the model's +x or -x), armor_on shakes the body under the armour. Each gesture has a _head twin for the llama and the camel, whose head is the part 'head'; a horse's 'head' is the skull inside 'head_parts' and is never turned on its own, or it parts from the muzzle.",
+  "$comment": "A ridden animal's inventory (horse, donkey, mule, llama, camel, skeleton and zombie horse), opened as vanilla opens it: shift + use, or the inventory key in the saddle. The animal is the station; it stands still while worked (held by a server with the library). Places are written for a horse seen from its left (-X); MountBehavior moves them to the animal's own body (scale and shape per kind), hides those it does not use, and mirrors the camera and places when the player is on its right. Nothing is drawn on the animal for its places: saddle (its back) and armor (its flank; a llama's carpet) are hit boxes for taking off, saddle_zone and armor_zone take what the hand brings on a click anywhere on the body; while a saddle, armour or carpet is carried, MountPreview draws it on the animal see-through, where it will sit. extra_0 to extra_2: places other mods add to the animal's inventory (a lead, a banner, horseshoes), in menu order (MenuBinding.mountExtras); what they hold hangs on the flank as the item, a click takes it off, and extra_zone takes what fits them on a click anywhere on the body. chest: the chest on the flank; a click opens the game's own screen of the animal's inventory over the same menu. Saddle, armour and carpet land with a gesture of the animal's own model: saddle_on_plus and saddle_on_minus throw the saddle onto the back from the camera's side (the model's +x or -x), armor_on shakes the body under the armour. Each gesture has a _head twin for the llama and the camel, whose head is the part 'head'; a horse's 'head' is the skull inside 'head_parts' and is never turned on its own, or it parts from the muzzle.",
   "work_plane": 17,
   "idle_visible": false,
   "camera": {
@@ -126,6 +126,33 @@
           13
         ]
       }
+    },
+    {
+      "id": "extra_0",
+      "pos": [2.5, 13, 1],
+      "rotation": [0, 90, 0],
+      "slot": {"slot": "extra[0]", "display": "upright", "size": 5, "counts": "never", "highlight": false},
+      "collider": {"from": [-2.2, -0.4, -1], "to": [2.2, 4.6, 1]}
+    },
+    {
+      "id": "extra_1",
+      "pos": [2.5, 13, 4.5],
+      "rotation": [0, 90, 0],
+      "slot": {"slot": "extra[1]", "display": "upright", "size": 5, "counts": "never", "highlight": false},
+      "collider": {"from": [-2.2, -0.4, -1], "to": [2.2, 4.6, 1]}
+    },
+    {
+      "id": "extra_2",
+      "pos": [2.5, 13, 8],
+      "rotation": [0, 90, 0],
+      "slot": {"slot": "extra[2]", "display": "upright", "size": 5, "counts": "never", "highlight": false},
+      "collider": {"from": [-2.2, -0.4, -1], "to": [2.2, 4.6, 1]}
+    },
+    {
+      "id": "extra_zone",
+      "pos": [8, 17.6, 6.9],
+      "drop_zone": "extra",
+      "collider": {"from": [-6.5, -6, -13], "to": [6.5, 9, 13]}
     },
     {
       "id": "chest",

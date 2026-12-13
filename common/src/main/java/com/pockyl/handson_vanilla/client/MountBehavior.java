@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.camel.Camel;
@@ -24,6 +25,9 @@ import com.pockyl.diegesis.api.client.MenuAccess;
 import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
+import com.pockyl.diegesis.api.station.MenuBinding;
+
+import java.util.List;
 
 /**
  * A ridden animal's saddle, armour and chest, put on by hand at the animal itself. The scene's places are written for a horse
@@ -32,12 +36,16 @@ import com.pockyl.diegesis.api.event.SceneEvent;
  * right when the player stands there, or looks there from the saddle. The saddle and the armour are the animal's own: the slots
  * draw nothing, and as the game puts them on the model, the saddle drops onto the back and the animal shakes under the armour.
  * A click on the chest opens the game's own screen of the animal's inventory over the same menu: up to fifteen slots read best
- * as a grid on a screen. Nothing goes on by itself; every click is vanilla's.
+ * as a grid on a screen. Places other mods add to the inventory (a lead, a banner, horseshoes) are worked the same way: what
+ * they hold hangs on the flank as the thing itself and a click takes it off; what fits them goes on by a click on the body.
+ * Nothing goes on by itself; every click is vanilla's.
  */
 final class MountBehavior implements StationBehavior {
     static final String SADDLE = "saddle";
     static final String ARMOR = "armor";
     static final String CHEST = "chest";
+    /** The places other mods add to the animal's inventory ({@link MenuBinding#addedMountSlots}), {@code extra_0} on. */
+    static final String EXTRA = "extra";
     /** The horse the scene file is written for: the camera follows the back of another kind by this share of the difference. */
     private static final Shape HORSE = Shape.horse(1.1F);
     /** How much farther the camera stands per unit of the animal's size than a horse's, in pixels. */
@@ -70,6 +78,8 @@ final class MountBehavior implements StationBehavior {
     /** The animal's look as the model draws it last frame: saddled, armour or carpet on. */
     private boolean wasSaddled;
     private boolean wasDressed;
+    /** Which of the added places held something last frame. */
+    private final boolean[] wasHung = new boolean[MountCompat.MAX_EXTRAS];
     private boolean known;
 
     @Override
@@ -105,6 +115,14 @@ final class MountBehavior implements StationBehavior {
         // The chest hanging on the flank: a click opens the inventory's own screen.
         place(view, CHEST, new float[] {shape.chestOut(), shape.chestY(), shape.chestZ()}, size,
                 animal instanceof AbstractChestedHorse chested && chested.hasChest());
+        // What other mods' places hold hangs low on the flank, from the middle forward and clear of a chest, facing the camera.
+        float first = Math.min(shape.flankZ() - 2.5F * size, shape.chestZ() - 4.0F * size - 1.5F);
+        for (int i = 0; i < MountCompat.MAX_EXTRAS; i++) {
+            float[] hook = {shape.flankOut() + 0.3F, shape.flankY() - 3.5F, first - 3.5F * size * i};
+            place(view, EXTRA + "_" + i, hook, size, false);
+            view.node(EXTRA + "_" + i).ifPresent(node -> node.rotateTo(0.0F, right ? 180.0F : 0.0F, 0.0F, 0.0F));
+        }
+        place(view, EXTRA + "_zone", body, size, true);
         known = false;
     }
 
@@ -149,6 +167,16 @@ final class MountBehavior implements StationBehavior {
                         0.9F);
             }
         }
+        List<Integer> added = added(view);
+        AbstractContainerMenu handle = view.menu() == null ? null : view.menu().handle();
+        for (int i = 0; i < MountCompat.MAX_EXTRAS; i++) {
+            boolean hung = handle != null && i < added.size() && handle.getSlot(added.get(i)).hasItem();
+            if (known && view.isFocused() && hung != wasHung[i]) {
+                // Tied on or untied: a soft strap's sound where it hangs (the other mod's own sound, if any, is the server's).
+                StationHands.play(view, SoundEvents.ARMOR_EQUIP_LEATHER, EXTRA + "_" + i, 0.45F, hung ? 1.15F : 0.95F);
+            }
+            wasHung[i] = hung;
+        }
         wasSaddled = saddled;
         wasDressed = dressed;
         known = true;
@@ -180,6 +208,16 @@ final class MountBehavior implements StationBehavior {
         MenuAccess menu = view.menu();
         AbstractContainerMenu handle = menu == null ? null : menu.handle();
         ItemStack carried = handle == null ? ItemStack.EMPTY : handle.getCarried();
+        if (handle != null && carried.isEmpty() && view.trackedHand().isPresent()) {
+            // Tracked hands (VR) have no cursor: what a fist took out of the inventory is carried to the animal, the one that
+            // fits first.
+            for (InteractionHand hand : InteractionHand.values()) {
+                ItemStack fist = view.inFist(hand);
+                if (!fist.isEmpty() && (carried.isEmpty() || !fits(handle, carried) && fits(handle, fist))) {
+                    carried = fist;
+                }
+            }
+        }
         ItemStack shown = ItemStack.EMPTY;
         if (handle != null && MountPreview.previewed(carried)) {
             for (int slot = 0; slot < 2; slot++) {
@@ -199,21 +237,66 @@ final class MountBehavior implements StationBehavior {
             boolean fits = active && !carried.isEmpty() && handle.getSlot(slot).mayPlace(carried);
             view.node((slot == 0 ? SADDLE : ARMOR) + "_zone").ifPresent(node -> node.setEnabled(fits));
         }
+        // Other mods' places: what they hold hangs on the flank and is taken off by a click; what fits them goes on by a click on
+        // the body, unless the saddle's or the armour's zone takes it.
+        List<Integer> added = handle == null ? List.of() : added(view);
+        boolean worn = handle != null && !carried.isEmpty() && (fitsSlot(handle, 0, carried) || fitsSlot(handle, 1, carried));
+        boolean tiesOn = false;
+        for (int i = 0; i < MountCompat.MAX_EXTRAS; i++) {
+            net.minecraft.world.inventory.Slot slot = i < added.size() ? handle.getSlot(added.get(i)) : null;
+            boolean active = slot != null && slot.isActive();
+            boolean hung = active && slot.hasItem();
+            boolean takes = hung && (carried.isEmpty() || slot.mayPlace(carried));
+            view.node(EXTRA + "_" + i).ifPresent(node -> {
+                node.setVisible(hung);
+                node.setEnabled(takes);
+            });
+            tiesOn |= active && !carried.isEmpty() && !slot.hasItem() && slot.mayPlace(carried);
+        }
+        boolean zone = tiesOn && !worn;
+        view.node(EXTRA + "_zone").ifPresent(node -> node.setEnabled(zone));
     }
 
-    /** What the animal wears, by the vanilla menu's own slots: a saddle, its armour or carpet (the chest has its own screen). */
-    private static boolean usable(StationView view, ItemStack stack) {
+    /** Whether the menu's slot {@code slot} is in use and takes {@code stack}. */
+    private static boolean fitsSlot(AbstractContainerMenu handle, int slot, ItemStack stack) {
+        return handle.getSlot(slot).isActive() && handle.getSlot(slot).mayPlace(stack);
+    }
+
+    /** The menu slots of the places other mods add to the animal's inventory, at most as many as the station shows. */
+    private static List<Integer> added(StationView view) {
         MenuAccess menu = view.menu();
         AbstractContainerMenu handle = menu == null ? null : menu.handle();
-        if (stack.isEmpty() || handle == null) {
-            return false;
+        if (handle == null) {
+            return List.of();
         }
+        List<Integer> added = MenuBinding.addedMountSlots(handle);
+        return added.size() > MountCompat.MAX_EXTRAS ? added.subList(0, MountCompat.MAX_EXTRAS) : added;
+    }
+
+    /** Whether the saddle's, the armour's or another mod's place on the animal takes {@code stack}. */
+    private static boolean fits(AbstractContainerMenu handle, ItemStack stack) {
         for (int slot = 0; slot < 2; slot++) {
-            if (handle.getSlot(slot).isActive() && handle.getSlot(slot).mayPlace(stack)) {
+            if (fitsSlot(handle, slot, stack)) {
+                return true;
+            }
+        }
+        List<Integer> added = MenuBinding.addedMountSlots(handle);
+        for (int i = 0; i < Math.min(added.size(), MountCompat.MAX_EXTRAS); i++) {
+            if (fitsSlot(handle, added.get(i), stack)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * What the animal wears, by the menu's own slots: a saddle, its armour or carpet, and what other mods' places take (a lead,
+     * a banner, horseshoes); the chest has its own screen.
+     */
+    private static boolean usable(StationView view, ItemStack stack) {
+        MenuAccess menu = view.menu();
+        AbstractContainerMenu handle = menu == null ? null : menu.handle();
+        return !stack.isEmpty() && handle != null && fits(handle, stack);
     }
 
     /**
