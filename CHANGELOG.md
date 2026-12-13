@@ -5,7 +5,8 @@
 - Carry a saddle, horse armour or a carpet to the animal and you see it on it before you click. The saddle swings onto its back, the animal shakes under new armour, and a click takes them off again.
 - A click on the chest of a donkey, mule or llama opens its usual inventory screen.
 - Places other mods add to an animal's inventory work at the station too: the lead of [Horseman](https://www.curseforge.com/minecraft/mc-mods/horseman), the banner of [More Banner Features](https://www.curseforge.com/minecraft/mc-mods/more-banner-features) and [Horseshoes](https://modrinth.com/mod/horseshoes). Carry one to the animal and click; it hangs on its side, and a click takes it off.
-- Mods that draw stats on the animal's inventory screen or rebuild it, such as [Horse Statistics](https://www.curseforge.com/minecraft/mc-mods/horse-statistics) and [Icy's Better Horses](https://www.curseforge.com/minecraft/mc-mods/icys-better-horses), keep that screen, which opens as before instead of the station.
+- [Icy's Better Horses](https://www.curseforge.com/minecraft/mc-mods/icys-better-horses) works at the station: its breeds open it, the upgraded saddle goes on as a saddle does, its gear and banner hang on the horse's side, the chest opens its storage, and hovering the head shows its speed, jump and bond.
+- Mods that draw stats on the animal's inventory screen, such as [Horse Statistics](https://www.curseforge.com/minecraft/mc-mods/horse-statistics), keep that screen, which opens as before instead of the station.
 - In VR the animals' station works by hand. Close your hand on a tamed animal to open it, then bring a saddle, armour or carpet from your inventory board to it; grab one to take it off again.
 - Fixed: with Recipe Essentials the crafting table's recipe book was empty. When the server sends no recipe book, the book now shows every recipe.
 - Fixed: the game crashed on start with Just Enough Everything installed.

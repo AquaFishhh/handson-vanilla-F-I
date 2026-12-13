@@ -92,6 +92,16 @@ public final class MountPreview {
         }
     }
 
+    /** What the preview shows on {@code animal} now, empty when nothing. */
+    static ItemStack shownOn(Entity animal) {
+        return animal.getId() == entity ? shown : ItemStack.EMPTY;
+    }
+
+    /** How strongly to draw the preview on {@code animal} now (another mod's layers draw it), 0 when not at all. */
+    static float alphaOn(Entity animal) {
+        return alpha(animal);
+    }
+
     /** How strongly to draw the preview on {@code animal} now, 0 when not at all. */
     private static float alpha(Entity animal) {
         return animal.getId() == entity ? strength * ALPHA : 0.0F;
@@ -103,7 +113,8 @@ public final class MountPreview {
      */
     public static void drawSaddle(Entity animal, EntityModel<?> model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers,
             int light) {
-        if (animal.getId() != entity || !(shown.getItem() instanceof SaddleItem) || FAILED.contains(SADDLE)) {
+        boolean saddled = shown.getItem() instanceof SaddleItem || IcyHorses.isUpgradedSaddle(shown);
+        if (animal.getId() != entity || !saddled || FAILED.contains(SADDLE)) {
             return;
         }
         float alpha = alpha(animal);
@@ -274,7 +285,7 @@ public final class MountPreview {
 
     /** Whether {@code stack} is something the mount station previews: a saddle, horse armour or a carpet. */
     static boolean previewed(ItemStack stack) {
-        return stack.is(Items.SADDLE) || stack.getItem() instanceof net.minecraft.world.item.HorseArmorItem
+        return stack.is(Items.SADDLE) || IcyHorses.isUpgradedSaddle(stack) || stack.getItem() instanceof net.minecraft.world.item.HorseArmorItem
                 || stack.getItem() instanceof net.minecraft.world.item.BlockItem block
                 && block.getBlock() instanceof net.minecraft.world.level.block.WoolCarpetBlock;
     }

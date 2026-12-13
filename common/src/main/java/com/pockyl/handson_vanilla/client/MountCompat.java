@@ -22,15 +22,16 @@ import java.util.Set;
 /**
  * Whether the mount station may take an animal's inventory as the game opened it, or gives way to the game's own screen,
  * where other mods' additions live: what a mod adds to the menu or the screen must keep working. Places other mods add to the
- * menu (Horseman's lead, More Banner Features' banner, Horseshoes) are the station's too, up to {@link #MAX_EXTRAS}: what
- * they hold hangs on the animal and goes on by a click, as the saddle does. Judged by the kind of change, not by the mod: a
+ * menu (Horseman's lead, More Banner Features' banner, Horseshoes, Icy's Better Horses' gear and banner) are the station's
+ * too, up to {@link #MAX_EXTRAS}: what they hold hangs on the animal and goes on by a click, as the saddle does. Icy's storage
+ * grid is not a place: it opens with the chest, on the game's screen ({@link IcyHorses}). Judged by the kind of change, not by the mod: a
  * menu that is not vanilla's, the game's own places moved, more added places than the station has, or a mod drawing on the
  * game's horse screen more than the frames of its places. What was found is logged once, so a player's {@code latest.log}
  * names it.
  */
 public final class MountCompat {
     /** How many places other mods add to the animal's inventory the station shows; with more, the game's screen opens. */
-    public static final int MAX_EXTRAS = 3;
+    public static final int MAX_EXTRAS = 8;
     /**
      * Mixins into the game's horse screen that only move or restyle what the game draws there, or draw the frames of the places
      * their mod adds to the menu, which the station shows its own way: the station keeps the animal with them.
@@ -45,6 +46,12 @@ public final class MountCompat {
             "dev.svrt.domiirl.mbf.mixin.horse.AbstractMountInventoryScreenMixin",
             // Horseshoes (Fabric): its horseshoe slot's frame.
             "net.hyper_pigeon.horseshoes.mixin.HorseScreenMixin");
+    /**
+     * Mixins into the game's horse screen of mods whose additions the station shows its own way. Icy's Better Horses: the
+     * frames of its gear, banner and storage places (worked on the animal, the storage with the chest), its speed, jump and
+     * bond (the head's tooltip), and the player's own effects beside the screen (the game's HUD shows them at the station).
+     */
+    private static final Set<String> SHOWN = Set.of("icy.betterhorses.net.mixin.HorseInventoryScreenMixin");
     /**
      * Mods that add to the game's horse screen through the loader's screen events, without a mixin into it: a class of theirs
      * that is there means their additions are, and their screen opens instead of the station.
@@ -122,7 +129,7 @@ public final class MountCompat {
                 return "the player's inventory slot " + i + " is not in the menu";
             }
         }
-        List<Integer> added = MenuBinding.addedMountSlots(menu);
+        List<Integer> added = places(menu);
         List<String> kinds = new ArrayList<>();
         for (int i : added) {
             kinds.add("[" + i + "] " + describe(slots.get(i)));
@@ -136,6 +143,19 @@ public final class MountCompat {
                     String.join(", ", kinds));
         }
         return null;
+    }
+
+    /**
+     * The places other mods add to {@code menu} that the station shows, in menu order ({@link MenuBinding#addedMountSlots}),
+     * without Icy's storage grid, which the game's screen shows with the chest.
+     */
+    public static List<Integer> places(AbstractContainerMenu menu) {
+        List<Integer> added = MenuBinding.addedMountSlots(menu);
+        Set<Integer> storage = IcyHorses.storageSlots(menu);
+        if (!storage.isEmpty()) {
+            added.removeIf(storage::contains);
+        }
+        return added;
     }
 
     private static String describe(Slot slot) {
@@ -167,7 +187,7 @@ public final class MountCompat {
             }
             for (org.spongepowered.asm.mixin.extensibility.IMixinInfo mixin : info.getAppliedMixins()) {
                 String name = mixin.getClassName();
-                if (!name.startsWith("com.pockyl.") && !RESTYLES.contains(name)) {
+                if (!name.startsWith("com.pockyl.") && !RESTYLES.contains(name) && !SHOWN.contains(name)) {
                     found.add(mixin.getConfig().getName() + " " + name);
                 }
             }

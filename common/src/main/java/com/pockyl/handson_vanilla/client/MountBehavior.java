@@ -3,6 +3,8 @@ package com.pockyl.handson_vanilla.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -27,6 +29,7 @@ import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.station.MenuBinding;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -38,6 +41,8 @@ import java.util.List;
  * A click on the chest opens the game's own screen of the animal's inventory over the same menu: up to fifteen slots read best
  * as a grid on a screen. Places other mods add to the inventory (a lead, a banner, horseshoes) are worked the same way: what
  * they hold hangs on the flank as the thing itself and a click takes it off; what fits them goes on by a click on the body.
+ * Icy's Better Horses: its breeds are sized by their height, its gear and banner hang as other mods' places do, its storage
+ * opens with the chest on its own screen, and what its screen writes about the horse is the head's tooltip ({@link IcyHorses}).
  * Nothing goes on by itself; every click is vanilla's.
  */
 final class MountBehavior implements StationBehavior {
@@ -46,6 +51,16 @@ final class MountBehavior implements StationBehavior {
     static final String CHEST = "chest";
     /** The places other mods add to the animal's inventory ({@link MenuBinding#addedMountSlots}), {@code extra_0} on. */
     static final String EXTRA = "extra";
+    /** The head: its tooltip is what another mod's screen writes about the animal (Icy's Better Horses' speed, jump, bond). */
+    static final String INFO = "info";
+    /** Places hung side by side in a row on the flank; more go in a second row above. */
+    private static final int HOOKS_PER_ROW = 4;
+    /** Seconds a hung thing takes to move along when another is put on or taken off before it. */
+    private static final float HOOK_SHIFT = 0.15F;
+    /** Frames between two readings of the head's tooltip. */
+    private static final int INFO_EVERY = 10;
+    /** The height of the game's horse, which the scene file's horse stands for. */
+    private static final float HORSE_HEIGHT = 1.6F;
     /** The horse the scene file is written for: the camera follows the back of another kind by this share of the difference. */
     private static final Shape HORSE = Shape.horse(1.1F);
     /** How much farther the camera stands per unit of the animal's size than a horse's, in pixels. */
@@ -81,6 +96,12 @@ final class MountBehavior implements StationBehavior {
     /** Which of the added places held something last frame. */
     private final boolean[] wasHung = new boolean[MountCompat.MAX_EXTRAS];
     private boolean known;
+    /** The animal's size against the scene file's horse. */
+    private float size = 1.0F;
+    /** Which places hang where now, in order along the flank; null until laid out. */
+    private List<Integer> hooks;
+    private List<Component> info = List.of();
+    private int infoIn;
 
     @Override
     public void onSceneReady(StationView view) {
@@ -95,9 +116,10 @@ final class MountBehavior implements StationBehavior {
         }
         shape = shapeOf(animal);
         right = onRight(view, animal);
+        IcyHorses.working(animal);
         view.mirrorCamera(right ? 8.0F : Float.NaN);
         // The scene's shot frames a horse; another kind is looked at in its middle and from as far as its size asks.
-        float size = shape.flankY() / HORSE.flankY();
+        size = shape.flankY() / HORSE.flankY();
         // In the saddle the rider is in the picture too: a little farther back and higher.
         boolean ridden = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() == animal;
         float farther = (size - 1.0F) * CAMERA_FOLLOW + (ridden ? RIDER_BACK : 0.0F);
@@ -112,18 +134,40 @@ final class MountBehavior implements StationBehavior {
         place(view, ARMOR, llama ? back : body, size, animal.canWearArmor());
         place(view, SADDLE + "_zone", body, size, animal.isSaddleable());
         place(view, ARMOR + "_zone", body, size, animal.canWearArmor());
-        // The chest hanging on the flank: a click opens the inventory's own screen.
-        place(view, CHEST, new float[] {shape.chestOut(), shape.chestY(), shape.chestZ()}, size,
-                animal instanceof AbstractChestedHorse chested && chested.hasChest());
-        // What other mods' places hold hangs low on the flank, from the middle forward and clear of a chest, facing the camera.
-        float first = Math.min(shape.flankZ() - 2.5F * size, shape.chestZ() - 4.0F * size - 1.5F);
+        // The chest hanging on the flank: a click opens the inventory's own screen (shown in frame while there is one).
+        place(view, CHEST, new float[] {shape.chestOut(), shape.chestY(), shape.chestZ()}, size, hasChest(view, animal));
+        // What other mods' places hold hangs on the flank, laid out in frame as it changes.
         for (int i = 0; i < MountCompat.MAX_EXTRAS; i++) {
-            float[] hook = {shape.flankOut() + 0.3F, shape.flankY() - 3.5F, first - 3.5F * size * i};
-            place(view, EXTRA + "_" + i, hook, size, false);
+            place(view, EXTRA + "_" + i, hook(i), size, false);
             view.node(EXTRA + "_" + i).ifPresent(node -> node.rotateTo(0.0F, right ? 180.0F : 0.0F, 0.0F, 0.0F));
         }
         place(view, EXTRA + "_zone", body, size, true);
+        // The head, for what another mod's screen writes about the animal; enabled in frame while there is something to read.
+        place(view, INFO, new float[] {0.0F, shape.backTop() + 1.0F * size, -16.0F * size}, size, true);
+        hooks = null;
+        info = List.of();
+        infoIn = 0;
         known = false;
+    }
+
+    /**
+     * Where the {@code k}th hung thing hangs: low on the flank, from the middle forward and clear of a chest, facing the camera;
+     * past {@link #HOOKS_PER_ROW} a second row above.
+     */
+    private float[] hook(int k) {
+        float first = Math.min(shape.flankZ() - 2.5F * size, shape.chestZ() - 4.0F * size - 1.5F);
+        int row = k / HOOKS_PER_ROW;
+        return new float[] {shape.flankOut() + 0.3F, shape.flankY() - 3.5F + 5.0F * size * row,
+                first - 3.5F * size * (k % HOOKS_PER_ROW)};
+    }
+
+    /** Whether the animal carries a chest the station opens: the game's (a donkey's, a mule's, a llama's) or Icy's storage. */
+    private static boolean hasChest(StationView view, AbstractHorse animal) {
+        if (animal instanceof AbstractChestedHorse chested && chested.hasChest()) {
+            return true;
+        }
+        AbstractContainerMenu handle = view.menu() == null ? null : view.menu().handle();
+        return handle != null && IcyHorses.hasStorage(handle);
     }
 
     /**
@@ -169,6 +213,26 @@ final class MountBehavior implements StationBehavior {
         }
         List<Integer> added = added(view);
         AbstractContainerMenu handle = view.menu() == null ? null : view.menu().handle();
+        layOut(view, handle, added);
+        boolean chest = hasChest(view, animal);
+        view.node(CHEST).ifPresent(node -> {
+            node.setVisible(chest);
+            node.setEnabled(chest);
+        });
+        if (--infoIn <= 0) {
+            infoIn = INFO_EVERY;
+            List<Component> read = handle == null ? List.of() : IcyHorses.info(handle, animal);
+            if (!read.equals(info)) {
+                info = read;
+                MutableComponent text = Component.empty();
+                for (int i = 0; i < read.size(); i++) {
+                    text.append(i == 0 ? Component.empty() : Component.literal("\n")).append(read.get(i));
+                }
+                view.node(INFO).ifPresent(node -> node.setTooltip(read.isEmpty() ? null : text));
+            }
+        }
+        boolean reads = !info.isEmpty() && (handle == null || handle.getCarried().isEmpty());
+        view.node(INFO).ifPresent(node -> node.setEnabled(reads));
         for (int i = 0; i < MountCompat.MAX_EXTRAS; i++) {
             boolean hung = handle != null && i < added.size() && handle.getSlot(added.get(i)).hasItem();
             if (known && view.isFocused() && hung != wasHung[i]) {
@@ -180,6 +244,31 @@ final class MountBehavior implements StationBehavior {
         wasSaddled = saddled;
         wasDressed = dressed;
         known = true;
+    }
+
+    /**
+     * Hangs what the places hold side by side, in their order and without gaps: one put on or taken off moves the others along.
+     */
+    private void layOut(StationView view, AbstractContainerMenu handle, List<Integer> added) {
+        List<Integer> hung = new ArrayList<>();
+        for (int i = 0; i < added.size(); i++) {
+            if (handle != null && handle.getSlot(added.get(i)).isActive() && handle.getSlot(added.get(i)).hasItem()) {
+                hung.add(i);
+            }
+        }
+        if (hung.equals(hooks)) {
+            return;
+        }
+        float seconds = hooks == null ? 0.0F : HOOK_SHIFT;
+        hooks = hung;
+        for (int k = 0; k < hung.size(); k++) {
+            float[] at = hook(k);
+            view.node(EXTRA + "_" + hung.get(k)).ifPresent(node -> {
+                Vector3fc rest = node.definition().transform().pos();
+                float x = right ? 8.0F + at[0] : 8.0F - at[0];
+                node.moveTo(x - rest.x(), at[1] - rest.y(), 8.0F + at[2] - rest.z(), seconds);
+            });
+        }
     }
 
     @Override
@@ -198,6 +287,7 @@ final class MountBehavior implements StationBehavior {
     @Override
     public void onClose(StationView view) {
         MountPreview.clear();
+        IcyHorses.working(null);
     }
 
     /**
@@ -269,7 +359,7 @@ final class MountBehavior implements StationBehavior {
         if (handle == null) {
             return List.of();
         }
-        List<Integer> added = MenuBinding.addedMountSlots(handle);
+        List<Integer> added = MountCompat.places(handle);
         return added.size() > MountCompat.MAX_EXTRAS ? added.subList(0, MountCompat.MAX_EXTRAS) : added;
     }
 
@@ -280,7 +370,7 @@ final class MountBehavior implements StationBehavior {
                 return true;
             }
         }
-        List<Integer> added = MenuBinding.addedMountSlots(handle);
+        List<Integer> added = MountCompat.places(handle);
         for (int i = 0; i < Math.min(added.size(), MountCompat.MAX_EXTRAS); i++) {
             if (fitsSlot(handle, added.get(i), stack)) {
                 return true;
@@ -301,9 +391,14 @@ final class MountBehavior implements StationBehavior {
 
     /**
      * The scene's gesture {@code name} for this kind: a llama's and a camel's head is their part {@code head}; a horse's head is
-     * {@code head_parts}, its {@code head} only the skull inside, which turned alone parts from the muzzle.
+     * {@code head_parts}, its {@code head} only the skull inside, which turned alone parts from the muzzle. Icy's Better Horses'
+ * breeds have gestures of their own ({@code _icy}): its parts are named otherwise and its saddle is a layer's model.
      */
     private static String gesture(AbstractHorse animal, String name) {
+        if (IcyHorses.isBreed(animal.getType())) {
+            // Icy's Better Horses' model: its neck holds the head, its saddle is drawn by a layer and does not fly.
+            return name + "_icy";
+        }
         return animal instanceof Llama || animal instanceof Camel ? name + "_head" : name;
     }
 
@@ -313,6 +408,10 @@ final class MountBehavior implements StationBehavior {
     }
 
     private static Shape shapeOf(AbstractHorse animal) {
+        if (!IcyHorses.isVanilla(animal.getType()) && !(animal instanceof Camel) && !(animal instanceof Llama)) {
+            // Another mod's breed (Icy's Better Horses': a draught horse to a pony): a horse as tall as it is.
+            return Shape.horse(Math.max(0.75F, Math.min(1.6F, HORSE.flankY() / 16.0F * animal.getBbHeight() / HORSE_HEIGHT)));
+        }
         if (animal instanceof Camel) {
             return CAMEL;
         }

@@ -18,8 +18,9 @@ import java.util.List;
 
 /**
  * The mount station's check of the animal's inventory as the game opens it: the game's own layouts (a horse, a donkey with a
- * chest, a llama with three columns, a camel) are taken, and so are up to three places other mods add (a lead's after the
- * armour, as Horseman's; a banner's of another container at the end, as More Banner Features'), found where they are; more
+ * chest, a llama with three columns, a camel) are taken, and so are up to eight places other mods add (a lead's after the
+ * armour, as Horseman's; a banner's of another container at the end, as More Banner Features'; Icy's Better Horses' five gear
+ * places and banner beside two more), found where they are; more
  * places, a plain slot past the animal's chest, or another menu make the station give way to the game's screen.
  */
 public final class MountTests {
@@ -50,11 +51,19 @@ public final class MountTests {
         banner.slots.add(place(new SimpleContainer(1), 0));
         helper.assertTrue(MountCompat.menuChange(player, horse, banner) == null, "a banner's place at the end is taken");
         helper.assertTrue(MenuBinding.addedMountSlots(banner).equals(List.of(38)), "the banner's place is found at the end");
-        HorseInventoryMenu crowded = menu(player, horse, 2);
-        for (int i = 0; i < 4; i++) {
-            crowded.slots.add(place(new SimpleContainer(1), 0));
+        // As many places as the station hangs (Icy's gear and banner, a lead, another banner), then one more.
+        HorseInventoryMenu full = menu(player, horse, 2);
+        SimpleContainer gear = new SimpleContainer(5);
+        for (int i = 0; i < 5; i++) {
+            full.slots.add(place(gear, i));
         }
-        helper.assertTrue(MountCompat.menuChange(player, horse, crowded) != null, "four added places give way");
+        for (int i = 5; i < MountCompat.MAX_EXTRAS; i++) {
+            full.slots.add(place(new SimpleContainer(1), 0));
+        }
+        helper.assertTrue(MountCompat.menuChange(player, horse, full) == null, MountCompat.MAX_EXTRAS + " added places are taken");
+        helper.assertTrue(MountCompat.places(full).size() == MountCompat.MAX_EXTRAS, "every added place is shown");
+        full.slots.add(place(new SimpleContainer(1), 0));
+        helper.assertTrue(MountCompat.menuChange(player, horse, full) != null, "one place more gives way");
         HorseInventoryMenu plain = menu(player, horse, 3);
         plain.slots.add(new Slot(plain.getSlot(0).container, 2, 8, 54));
         helper.assertTrue(MountCompat.menuChange(player, horse, plain) != null, "a plain slot past the chest gives way");

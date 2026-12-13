@@ -231,6 +231,8 @@ public final class HandsOnVanillaClient {
         Diegesis.station(HandsOnVanilla.id("mount"))
                 .entities(EntityType.HORSE, EntityType.DONKEY, EntityType.MULE, EntityType.LLAMA, EntityType.TRADER_LLAMA,
                         EntityType.CAMEL, EntityType.SKELETON_HORSE, EntityType.ZOMBIE_HORSE)
+                // Icy's Better Horses turns the game's horses into breeds of its own, kinds under its namespace.
+                .entitiesWhere(IcyHorses::isBreed)
                 .whenEntity(entity -> entity instanceof AbstractHorse horse && !horse.isBaby())
                 // The game's reach to an animal from its saddle or beside its widest body (a camel's); it stays open to 8 blocks.
                 .reach(6.0)
@@ -238,9 +240,10 @@ public final class HandsOnVanillaClient {
                 .schema(StationSchema.builder().slots(MountBehavior.SADDLE, 1).slots(MountBehavior.ARMOR, 1)
                         .slots(MountBehavior.EXTRA, MountCompat.MAX_EXTRAS).build())
                 // The places other mods add to the animal's inventory (Horseman's lead, More Banner Features' banner,
-                // Horseshoes), wherever in the menu they are.
+                // Horseshoes, Icy's Better Horses' gear and banner), wherever in the menu they are; Icy's storage grid opens
+                // with the chest instead.
                 .menu(MenuBinding.mount().slots(MountBehavior.SADDLE, 0, 1).slots(MountBehavior.ARMOR, 1, 1)
-                        .mountExtras(MountBehavior.EXTRA, MountCompat.MAX_EXTRAS).build())
+                        .mountExtras(MountBehavior.EXTRA, MountCompat.MAX_EXTRAS).mountPlaces(MountCompat::places).build())
                 // Another mod's menu, or additions to the game's horse screen the station cannot show: that screen opens
                 // instead (MountCompat).
                 .openWhenEntity((player, entity) -> VanillaConfig.mounts() && MountCompat.takes(player, entity))
