@@ -198,7 +198,8 @@ public final class VanillaConfig {
 
     /**
      * Whether the book shows every recipe, not only those the player has unlocked: asked for, or {@code auto} with a mod that empties
-     * the vanilla book (Not Enough Recipe Book, whose package moved between its versions).
+     * the vanilla book (Not Enough Recipe Book, whose package moved between its versions) or a server that sent no recipe book
+     * ({@link RecipeBookSent}).
      */
     public static boolean allRecipesInBook() {
         if (bookRecipes.equals("all")) {
@@ -206,6 +207,9 @@ public final class VanillaConfig {
         }
         if (bookRecipes.equals("unlocked")) {
             return false;
+        }
+        if (RecipeBookSent.keptBack()) {
+            return true;
         }
         if (bookEmptier == null) {
             bookEmptier = present("it.hurts.shatterbyte.nerb.common.NERB") || present("it.hurts.octostudios.nerb.common.NERB");

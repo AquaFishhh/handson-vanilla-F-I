@@ -15,6 +15,7 @@
     "JeiRecipesGuiMixin",
     "LecternBookMixin",
     "PolymorphListMixin",
+    "RecipeBookSentMixin",
     "ScreenShownMixin",
     "SmokerParticlesMixin",
     "StationInputMixin",

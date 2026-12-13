@@ -4,6 +4,7 @@
 - Horses, donkeys, mules, llamas and camels get their own station: shift + use on a tamed one, or the inventory key in the saddle, brings the camera to its side instead of the screen.
 - Carry a saddle, horse armour or a carpet to the animal and you see it on it before you click. The saddle swings onto its back, the animal shakes under new armour, and a click takes them off again.
 - A click on the chest of a donkey, mule or llama opens its usual inventory screen.
+- Fixed: with Recipe Essentials the crafting table's recipe book was empty. When the server sends no recipe book, the book now shows every recipe.
 - Fixed: the game crashed on start with Just Enough Everything installed.
 
 ## [1.3.0+1.21.1] - 2026-12-12
