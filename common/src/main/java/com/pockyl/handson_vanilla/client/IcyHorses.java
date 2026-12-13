@@ -55,9 +55,12 @@ public final class IcyHorses {
     private static final java.lang.reflect.Field BABY_MODEL;
     private static final MethodHandle PUSH_OPACITY;
     private static final MethodHandle CURRENT_OPACITY;
-    /** What its layers read on this client: the upgraded saddle's flag and the armour worn, synced from the server. */
-    private static final EntityDataAccessor<Boolean> UPGRADED_FLAG;
-    private static final EntityDataAccessor<ItemStack> BARDING;
+    /**
+     * What its saddle layer reads on this client for the upgraded saddle, synced from the server: a synced value of the horse's
+     * (Fabric) or an attachment of it (NeoForge); null when neither is found (an upgraded saddle is then previewed as a plain one).
+     * The armour its layers draw is the game's body armour ({@link MobBodyArmorAccessor}).
+     */
+    private static final UpgradedFlag UPGRADED_FLAG;
     /** The game's flag of a saddled animal. */
     private static final int SADDLED = 4;
     /** The animal the mount station is open at, or null. */
@@ -79,8 +82,7 @@ public final class IcyHorses {
         java.lang.reflect.Field babyModel = null;
         MethodHandle pushOpacity = null;
         MethodHandle currentOpacity = null;
-        EntityDataAccessor<Boolean> upgradedFlag = null;
-        EntityDataAccessor<ItemStack> barding = null;
+        UpgradedFlag upgradedFlag = null;
         try {
             ClassLoader loader = IcyHorses.class.getClassLoader();
             layout = Class.forName("icy.betterhorses.net.HorseInventoryLayoutAccess", false, loader);
@@ -104,8 +106,7 @@ public final class IcyHorses {
                 Class<?> visibility = Class.forName("icy.betterhorses.net.client.render.BhMountedHorseVisibility", false, loader);
                 pushOpacity = lookup.findStatic(visibility, "pushOpacity", MethodType.methodType(void.class, float.class));
                 currentOpacity = lookup.findStatic(visibility, "currentOpacity", MethodType.methodType(float.class));
-                upgradedFlag = staticAccessor("BH_UPGRADED_SADDLE");
-                barding = staticAccessor("BH_BARDING");
+                upgradedFlag = upgradedFlag(loader);
             } catch (ClassNotFoundException serverSide) {
                 // No client classes (a dedicated server): nothing is drawn there.
             }
@@ -130,14 +131,58 @@ public final class IcyHorses {
         PUSH_OPACITY = pushOpacity;
         CURRENT_OPACITY = currentOpacity;
         UPGRADED_FLAG = upgradedFlag;
-        BARDING = barding;
+    }
+
+    /** Its upgraded saddle's flag on this client, read and set for a moment while a preview is drawn. */
+    private interface UpgradedFlag {
+        boolean get(AbstractHorse horse) throws Throwable;
+
+        void set(AbstractHorse horse, boolean upgraded) throws Throwable;
     }
 
     @SuppressWarnings("unchecked")
-    private static <T> EntityDataAccessor<T> staticAccessor(String name) throws ReflectiveOperationException {
-        java.lang.reflect.Field field = AbstractHorse.class.getDeclaredField(name);
-        field.setAccessible(true);
-        return (EntityDataAccessor<T>) field.get(null);
+    private static UpgradedFlag upgradedFlag(ClassLoader loader) {
+        try {
+            // Fabric: a synced value its mixin adds to the game's horse.
+            java.lang.reflect.Field field = AbstractHorse.class.getDeclaredField("bh_DATA_UPGRADED_SADDLE");
+            field.setAccessible(true);
+            EntityDataAccessor<Boolean> accessor = (EntityDataAccessor<Boolean>) field.get(null);
+            return new UpgradedFlag() {
+                @Override
+                public boolean get(AbstractHorse horse) {
+                    return horse.getEntityData().get(accessor);
+                }
+
+                @Override
+                public void set(AbstractHorse horse, boolean upgraded) {
+                    horse.getEntityData().set(accessor, upgraded);
+                }
+            };
+        } catch (ReflectiveOperationException | RuntimeException notFabric) {
+            // NeoForge keeps it in an attachment.
+        }
+        try {
+            java.lang.reflect.Field field = Class.forName("icy.betterhorses.net.BhHorseAttachments", false, loader)
+                    .getField("UPGRADED_SADDLE");
+            Object type = field.get(null);
+            MethodHandle get = MethodHandles.publicLookup().unreflect(Entity.class.getMethod("getData", field.getType()));
+            MethodHandle set = MethodHandles.publicLookup().unreflect(Entity.class.getMethod("setData", field.getType(), Object.class));
+            return new UpgradedFlag() {
+                @Override
+                public boolean get(AbstractHorse horse) throws Throwable {
+                    return Boolean.TRUE.equals(get.invoke((Entity) horse, type));
+                }
+
+                @Override
+                public void set(AbstractHorse horse, boolean upgraded) throws Throwable {
+                    Object ignored = set.invoke((Entity) horse, type, (Object) upgraded);
+                }
+            };
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            HandsOnVanilla.LOGGER.warn("Icy's Better Horses keeps its upgraded saddle where the mount station does not look: a carried "
+                    + "upgraded saddle is previewed as a plain one", e);
+            return null;
+        }
     }
 
     private IcyHorses() {
@@ -203,7 +248,7 @@ public final class IcyHorses {
         ItemStack stack = MountPreview.shownOn(entity);
         float alpha = MountPreview.alphaOn(entity);
         boolean saddle = stack.is(net.minecraft.world.item.Items.SADDLE) || isUpgradedSaddle(stack);
-        boolean armour = stack.getItem() instanceof net.minecraft.world.item.HorseArmorItem;
+        boolean armour = MountPreview.isHorseArmor(stack);
         if (alpha <= 0.0F || !saddle && !armour) {
             return;
         }
@@ -213,19 +258,19 @@ public final class IcyHorses {
             if (getter.apply(horse) != null) {
                 return;
             }
-            net.minecraft.network.syncher.SynchedEntityData data = horse.getEntityData();
             com.pockyl.handson_vanilla.mixin.AbstractHorseInvoker flags = (com.pockyl.handson_vanilla.mixin.AbstractHorseInvoker) horse;
+            com.pockyl.handson_vanilla.mixin.MobBodyArmorAccessor body = (com.pockyl.handson_vanilla.mixin.MobBodyArmorAccessor) horse;
             boolean wasSaddled = flags.handson_vanilla$getFlag(SADDLED);
-            Boolean wasUpgraded = UPGRADED_FLAG == null ? null : data.get(UPGRADED_FLAG);
-            ItemStack wasWorn = BARDING == null ? null : data.get(BARDING);
+            Boolean wasUpgraded = UPGRADED_FLAG == null ? null : UPGRADED_FLAG.get(horse);
+            ItemStack wasWorn = body.handson_vanilla$bodyArmor();
             try {
                 if (saddle) {
                     flags.handson_vanilla$setFlag(SADDLED, true);
                     if (UPGRADED_FLAG != null) {
-                        data.set(UPGRADED_FLAG, isUpgradedSaddle(stack));
+                        UPGRADED_FLAG.set(horse, isUpgradedSaddle(stack));
                     }
-                } else if (BARDING != null) {
-                    data.set(BARDING, stack.copyWithCount(1));
+                } else {
+                    body.handson_vanilla$setBodyArmor(stack.copyWithCount(1));
                 }
                 if (getter.apply(horse) == null) {
                     return;
@@ -241,11 +286,9 @@ public final class IcyHorses {
             } finally {
                 flags.handson_vanilla$setFlag(SADDLED, wasSaddled);
                 if (wasUpgraded != null) {
-                    data.set(UPGRADED_FLAG, wasUpgraded);
+                    UPGRADED_FLAG.set(horse, wasUpgraded);
                 }
-                if (wasWorn != null) {
-                    data.set(BARDING, wasWorn);
-                }
+                body.handson_vanilla$setBodyArmor(wasWorn);
             }
         } catch (Throwable e) {
             previewFailed = true;

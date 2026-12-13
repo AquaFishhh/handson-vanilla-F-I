@@ -23,7 +23,7 @@ abstract class MountSaddlePreviewMixin<T extends LivingEntity, M extends EntityM
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;"
             + "Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;"
-                    + "Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V", shift = At.Shift.AFTER))
+                    + "Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V", shift = At.Shift.AFTER))
     private void handson_vanilla$saddlePreview(T entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers,
             int light, CallbackInfo ci) {
         if (entity instanceof net.minecraft.world.entity.animal.horse.AbstractHorse

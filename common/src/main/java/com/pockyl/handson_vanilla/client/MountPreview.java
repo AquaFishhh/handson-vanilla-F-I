@@ -11,12 +11,14 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.AnimalArmorItem;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeableHorseArmorItem;
-import net.minecraft.world.item.HorseArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.SaddleItem;
 
 import com.pockyl.handson_vanilla.HandsOnVanilla;
@@ -59,7 +61,7 @@ public final class MountPreview {
      */
     static void show(Entity animal, ItemStack stack) {
         step();
-        boolean same = animal != null && animal.getId() == entity && ItemStack.isSameItemSameTags(stack, shown);
+        boolean same = animal != null && animal.getId() == entity && ItemStack.isSameItemSameComponents(stack, shown);
         if (stack.isEmpty() || animal == null || !same && strength > 0.02F) {
             // Nothing to show, or another thing on the cursor: the old one goes first.
             wanted = false;
@@ -150,7 +152,7 @@ public final class MountPreview {
                 boolean visible = part.visible;
                 part.visible = true;
                 try {
-                    part.render(pose, buffer, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, alpha);
+                    part.render(pose, buffer, light, OverlayTexture.NO_OVERLAY, FastColor.ARGB32.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
                 } finally {
                     part.visible = visible;
                 }
@@ -178,11 +180,11 @@ public final class MountPreview {
     public static <T extends net.minecraft.world.entity.animal.horse.AbstractHorse> void drawArmor(T horse, HorseModel<T> model, EntityModel<T> parent,
             PoseStack pose, MultiBufferSource buffers, int light, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
             float headYaw, float headPitch) {
-        if (!horse.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty() || FAILED.contains(ARMOR)) {
+        if (horse.isWearingBodyArmor() || FAILED.contains(ARMOR)) {
             return;
         }
         ItemStack carried = armorFor(horse);
-        if (!(carried.getItem() instanceof HorseArmorItem armor)) {
+        if (!(carried.getItem() instanceof AnimalArmorItem armor)) {
             return;
         }
         float alpha = alpha(horse);
@@ -193,9 +195,10 @@ public final class MountPreview {
             parent.copyPropertiesTo(model);
             model.prepareMobModel(horse, limbSwing, limbSwingAmount, partialTick);
             model.setupAnim(horse, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-            int color = armor instanceof DyeableHorseArmorItem dyed ? dyed.getColor(carried) : 0xFFFFFF;
+            // Dyed as the game's armour layer dyes it (leather's default brown when undyed), at the preview's strength.
+            int color = carried.is(ItemTags.DYEABLE) ? DyedItemColor.getOrDefault(carried, -6265536) : -1;
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(armor.getTexture())), light, OverlayTexture.NO_OVERLAY,
-                    (color >> 16 & 255) / 255.0F, (color >> 8 & 255) / 255.0F, (color & 255) / 255.0F, alpha);
+                    FastColor.ARGB32.color(Math.round(alpha * 255.0F), color));
         } catch (RuntimeException | LinkageError e) {
             fail(ARMOR, "drawing it on the horse armour layer's model failed", e);
         }
@@ -219,9 +222,9 @@ public final class MountPreview {
         try {
             parent.copyPropertiesTo(model);
             model.setupAnim(llama, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch);
-            ResourceLocation texture = new ResourceLocation("textures/entity/llama/decor/" + color.getName() + ".png");
+            ResourceLocation texture = ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/" + color.getName() + ".png");
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(texture)), light, OverlayTexture.NO_OVERLAY,
-                    1.0F, 1.0F, 1.0F, alpha);
+                    FastColor.ARGB32.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
         } catch (RuntimeException | LinkageError e) {
             fail(CARPET, "drawing it on the llama carpet layer's model failed", e);
         }
@@ -243,7 +246,12 @@ public final class MountPreview {
 
     /** The horse armour carried to {@code animal}, or empty. */
     static ItemStack armorFor(Entity animal) {
-        return animal.getId() == entity && shown.getItem() instanceof net.minecraft.world.item.HorseArmorItem ? shown : ItemStack.EMPTY;
+        return animal.getId() == entity && isHorseArmor(shown) ? shown : ItemStack.EMPTY;
+    }
+
+    /** Horse armour: the game's animal armour a horse wears (a wolf's is the same kind of item, for another body). */
+    static boolean isHorseArmor(ItemStack stack) {
+        return stack.getItem() instanceof AnimalArmorItem armor && armor.getBodyType() == AnimalArmorItem.BodyType.EQUESTRIAN;
     }
 
     /** The carpet's colour carried to {@code animal}, or null. */
@@ -285,7 +293,7 @@ public final class MountPreview {
 
     /** Whether {@code stack} is something the mount station previews: a saddle, horse armour or a carpet. */
     static boolean previewed(ItemStack stack) {
-        return stack.is(Items.SADDLE) || IcyHorses.isUpgradedSaddle(stack) || stack.getItem() instanceof net.minecraft.world.item.HorseArmorItem
+        return stack.is(Items.SADDLE) || IcyHorses.isUpgradedSaddle(stack) || isHorseArmor(stack)
                 || stack.getItem() instanceof net.minecraft.world.item.BlockItem block
                 && block.getBlock() instanceof net.minecraft.world.level.block.WoolCarpetBlock;
     }

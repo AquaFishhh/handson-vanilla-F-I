@@ -104,11 +104,13 @@ public final class MountCompat {
             return "the menu has " + slots.size() + " slots";
         }
         Container inventory = slots.get(0).container;
-        for (int i = 0; i < 2; i++) {
-            Slot slot = slots.get(i);
-            if (slot.container != inventory || slot.getContainerSlot() != i) {
-                return "slot " + i + " is " + describe(slot) + ", not the game's " + (i == 0 ? "saddle" : "armour");
-            }
+        if (slots.get(0).getContainerSlot() != 0) {
+            return "slot 0 is " + describe(slots.get(0)) + ", not the game's saddle";
+        }
+        // The armour is the animal's body slot, a container of its own.
+        Slot armour = slots.get(1);
+        if (armour.container != animal.getBodyArmorAccess() || armour.getContainerSlot() != 0) {
+            return "slot 1 is " + describe(armour) + ", not the game's armour";
         }
         int chest = animal instanceof AbstractChestedHorse chested && chested.hasChest() ? 3 * chested.getInventoryColumns() : 0;
         int chestSlots = 0;

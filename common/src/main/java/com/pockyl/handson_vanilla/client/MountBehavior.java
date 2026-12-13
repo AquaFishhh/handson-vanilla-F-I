@@ -131,9 +131,9 @@ final class MountBehavior implements StationBehavior {
         float[] body = {0.0F, shape.flankY(), shape.flankZ()};
         place(view, SADDLE, back, size, animal.isSaddleable());
         // A llama's carpet lies on its back where a horse's saddle would; a horse's armour covers its body.
-        place(view, ARMOR, llama ? back : body, size, animal.canWearArmor());
+        place(view, ARMOR, llama ? back : body, size, animal.canUseSlot(EquipmentSlot.BODY));
         place(view, SADDLE + "_zone", body, size, animal.isSaddleable());
-        place(view, ARMOR + "_zone", body, size, animal.canWearArmor());
+        place(view, ARMOR + "_zone", body, size, animal.canUseSlot(EquipmentSlot.BODY));
         // The chest hanging on the flank: a click opens the inventory's own screen (shown in frame while there is one).
         place(view, CHEST, new float[] {shape.chestOut(), shape.chestY(), shape.chestZ()}, size, hasChest(view, animal));
         // What other mods' places hold hangs on the flank, laid out in frame as it changes.
@@ -193,7 +193,7 @@ final class MountBehavior implements StationBehavior {
         }
         preview(view, animal);
         boolean saddled = animal.isSaddled();
-        boolean dressed = animal instanceof Llama llama ? llama.getSwag() != null : !animal.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+        boolean dressed = animal instanceof Llama llama ? llama.getSwag() != null : animal.isWearingBodyArmor();
         if (known && view.isFocused()) {
             if (saddled && !wasSaddled) {
                 // The game put the saddle on the model just now (its sound is the server's): it drops onto the back from where
@@ -201,13 +201,13 @@ final class MountBehavior implements StationBehavior {
                 view.playEntityGesture(gesture(animal, right == SADDLE_FROM_PLUS_ON_RIGHT ? "saddle_on_plus" : "saddle_on_minus"));
             } else if (!saddled && wasSaddled) {
                 view.playEntityGesture(gesture(animal, "unburdened"));
-                StationHands.play(view, SoundEvents.ARMOR_EQUIP_LEATHER, SADDLE, 0.6F, 0.9F);
+                StationHands.play(view, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SADDLE, 0.6F, 0.9F);
             }
             if (dressed && !wasDressed) {
                 view.playEntityGesture(gesture(animal, "armor_on"));
             } else if (!dressed && wasDressed) {
                 view.playEntityGesture(gesture(animal, "unburdened"));
-                StationHands.play(view, animal instanceof Llama ? SoundEvents.WOOL_BREAK : SoundEvents.ARMOR_EQUIP_IRON, ARMOR, 0.6F,
+                StationHands.play(view, animal instanceof Llama ? SoundEvents.WOOL_BREAK : SoundEvents.ARMOR_EQUIP_IRON.value(), ARMOR, 0.6F,
                         0.9F);
             }
         }
@@ -237,7 +237,7 @@ final class MountBehavior implements StationBehavior {
             boolean hung = handle != null && i < added.size() && handle.getSlot(added.get(i)).hasItem();
             if (known && view.isFocused() && hung != wasHung[i]) {
                 // Tied on or untied: a soft strap's sound where it hangs (the other mod's own sound, if any, is the server's).
-                StationHands.play(view, SoundEvents.ARMOR_EQUIP_LEATHER, EXTRA + "_" + i, 0.45F, hung ? 1.15F : 0.95F);
+                StationHands.play(view, SoundEvents.ARMOR_EQUIP_LEATHER.value(), EXTRA + "_" + i, 0.45F, hung ? 1.15F : 0.95F);
             }
             wasHung[i] = hung;
         }
@@ -277,9 +277,9 @@ final class MountBehavior implements StationBehavior {
             AbstractHorse animal = animal(view);
             LocalPlayer player = Minecraft.getInstance().player;
             if (animal != null && player != null) {
-                StationHands.play(view, SoundEvents.ARMOR_EQUIP_LEATHER, CHEST, 0.5F, 1.2F);
+                StationHands.play(view, SoundEvents.ARMOR_EQUIP_LEATHER.value(), CHEST, 0.5F, 1.2F);
                 view.menu().showScreen(menu -> menu instanceof HorseInventoryMenu horseMenu
-                        ? new HorseInventoryScreen(horseMenu, player.getInventory(), animal) : null);
+                        ? new HorseInventoryScreen(horseMenu, player.getInventory(), animal, animal.getInventoryColumns()) : null);
             }
         }
     }
