@@ -114,7 +114,7 @@ final class AnvilBehavior implements StationBehavior {
     /** What the last blow made, rising off the anvil, and the station's clock at the blow. */
     private ItemStack forged = ItemStack.EMPTY;
     private float forgedAt;
-    private final HoveringResult result = new HoveringResult(RESULT_SIZE);
+    private final HoveringResult result = new HoveringResult(RESULT_SIZE, true);
     /** Tracked hands: the hammer in the main hand, and how much the work has had of the blows it needs. */
     private final HandHammer hammerInHand = new HandHammer(HAMMER);
     private float worked;
