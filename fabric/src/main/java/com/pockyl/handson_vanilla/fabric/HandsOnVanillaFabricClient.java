@@ -1,6 +1,8 @@
 package com.pockyl.handson_vanilla.fabric;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.pockyl.handson_vanilla.client.HeldWrittenBook;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.loader.api.FabricLoader;
@@ -23,6 +25,7 @@ public final class HandsOnVanillaFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> HeldWrittenBook.render(context.matrixStack(), context.camera().getPosition()));
         HandsOnVanillaClient.init(FabricLoader.getInstance().getConfigDir());
         // After the config: the furnace's models come only while its station is on.
         FurnaceModels.register();

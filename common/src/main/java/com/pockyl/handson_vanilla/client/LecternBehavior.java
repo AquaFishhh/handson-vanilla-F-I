@@ -176,6 +176,7 @@ final class LecternBehavior implements StationBehavior {
             pendingTarget = -1;
         }
         int server = menu.getPage();
+        WorldBooks.remember(view, menu.getBook(), server);
         // Another reader turned, a link moved it, the server kept it within the book, or an own turn went nowhere: the book
         // turns to the lectern's page, once nothing of this reader's is on its way.
         if (pendingTarget < 0 && ticks - lastSend >= SETTLE && server / 2 != book.spread() && server < pageCount()) {
@@ -191,7 +192,7 @@ final class LecternBehavior implements StationBehavior {
         BlockState state = view.level().getBlockState(view.pos());
         boolean hasBook = state.hasProperty(LecternBlock.HAS_BOOK) && state.getValue(LecternBlock.HAS_BOOK);
         view.node(NODE).ifPresent(node -> node.setVisible(hasBook));
-        LecternMenu menu = view.isFocused() ? lectern(view) : null;
+        LecternMenu menu = view.isFocused() || view.trackedHand().isPresent() ? lectern(view) : null;
         if (menu != null) {
             readBook(menu);
         }
@@ -230,6 +231,7 @@ final class LecternBehavior implements StationBehavior {
             return;
         }
         seenBook = now.copy();
+        WorldBooks.remember(station, now, menu.getPage());
         access = BookViewScreen.BookAccess.fromItem(now);
         pageLines.clear();
         Font font = Minecraft.getInstance().font;
@@ -337,62 +339,23 @@ final class LecternBehavior implements StationBehavior {
         }
     }
 
-    /**
-     * Tracked hands (VR): a hand shut on a page near its outer edge takes that page (the right one to go on, the left one to go
-     * back, when there is a page that way), and carried over the spine to the other side it turns it, with the lectern's page
-     * request as the arrows send it. Opened before the spine, the page is let go where it was.
-     */
+    private final BookHandTurn handPages = new BookHandTurn();
+
     private void handTurn(StationView view, LecternMenu menu) {
-        Vector3fc node = nodePos(view);
+        Matrix4f model = toNode(view).invert();
+        Vector3fc origin = nodePos(view);
         for (InteractionHand hand : InteractionHand.values()) {
-            int i = hand.ordinal();
             TrackedHand tracked = menu == null || taking ? null : view.trackedHand(hand).orElse(null);
-            boolean closed = tracked != null && tracked.closed();
-            boolean shut = closed && !wasShut[i];
-            wasShut[i] = closed;
-            if (tracked == null || !closed) {
-                pageTaken[i] = 0;
-                continue;
-            }
-            java.util.Optional<OpenBook.Touch> touch = book.touch(new Vector3f(tracked.position()).sub(node), toNode(view), open(),
-                    rightSheet(view), -rightSheet(view));
-            if (touch.isEmpty()) {
-                continue;
-            }
-            if (shut && pageTaken[i] == 0 && Math.abs(touch.get().before() * WorldBooks.SCALE) <= EDGE_NEAR) {
-                OpenBook.Hit at = touch.get().hit();
-                boolean outer = at.right() ? at.x() >= UNITS_WIDE * (1.0F - EDGE_SHARE) : at.x() < UNITS_WIDE * EDGE_SHARE;
-                int way = at.right() ? 1 : -1;
-                int to = book.spread() + way;
-                if (outer && to >= 0 && to < spreads()) {
-                    pageTaken[i] = way;
-                    view.feelHand(hand, HandFeel.POP, 0.5F);
-                    StationHands.play(view, SoundEvents.BOOK_PAGE_TURN, NODE, 0.15F, 1.4F);
-                }
-                continue;
-            }
-            // Over the other page, clear of the spine: the page has gone over.
-            OpenBook.Hit over = touch.get().hit();
-            boolean across = pageTaken[i] > 0 ? !over.right() && over.x() < UNITS_WIDE * (1.0F - SPINE_PAST)
-                    : pageTaken[i] < 0 && over.right() && over.x() >= UNITS_WIDE * SPINE_PAST;
-            if (across) {
-                turnBy(pageTaken[i]);
-                pageTaken[i] = 0;
+            Vector3f palm = tracked == null ? null : model.transformPosition(new Vector3f(tracked.position()).sub(origin));
+            int target = handPages.update(book, hand, palm, tracked != null && tracked.closed(), spreads(),
+                    UNITS_WIDE, open(), rightSheet(view));
+            if (target >= 0) {
+                request(target * 2, false);
                 view.feelHand(hand, HandFeel.TICK, 1.0F);
+                StationHands.play(view, SoundEvents.BOOK_PAGE_TURN, NODE, 0.65F, 1.0F);
             }
         }
     }
-
-    /**
-     * A page is taken by a hand shutting this near it (scene pixels), in this share of its width at the outer edge, and turned
-     * once carried over the other page this share of its width past the spine.
-     */
-    private static final float EDGE_NEAR = 2.5F;
-    private static final float EDGE_SHARE = 0.3F;
-    private static final float SPINE_PAST = 0.3F;
-    /** Per tracked hand: whether it was shut last frame, and the page it holds (1 the right one, -1 the left one). */
-    private final boolean[] wasShut = new boolean[2];
-    private final int[] pageTaken = new int[2];
 
     /** A link of the text, as vanilla's book screen follows it: another page, or what the game does with a chat link. */
     private void link(StationView view, Style style) {
@@ -499,9 +462,13 @@ final class LecternBehavior implements StationBehavior {
 
     /** The lectern's own book until the reader comes; then, early in the camera's flight, this one fades in over it. */
     private static float own(StationView view) {
-        float arrival = view.isFocused() ? DiegesisClient.arrival() : 0.0F;
+        float arrival = arrival(view);
         float handOff = Mth.clamp(arrival / HAND_OFF, 0.0F, 1.0F);
         return handOff * handOff * (3.0F - 2.0F * handOff);
+    }
+
+    private static float arrival(StationView view) {
+        return view.trackedHand().isPresent() ? 1.0F : view.isFocused() ? DiegesisClient.arrival() : 0.0F;
     }
 
     /** The right sheet's angle (the left one's is the same, mirrored): vanilla's loose page settling onto its block of pages. */
@@ -537,7 +504,7 @@ final class LecternBehavior implements StationBehavior {
         poseStack.mulPose(scene.getNormalizedRotation(new Quaternionf()));
         // The block entity's own light, as the lectern's renderer draws the book in it.
         int light = LevelRenderer.getLightColor(view.level(), view.pos());
-        float arrival = view.isFocused() ? DiegesisClient.arrival() : 0.0F;
+        float arrival = arrival(view);
         // The lectern's book in the world is this one too, at its size: only its sheets settle onto the pages as the reader comes.
         float size = WorldBooks.SCALE;
         poseStack.pushPose();

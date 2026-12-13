@@ -32,6 +32,16 @@ public final class BookMath {
         return Math.max(0, Math.min(pages - 1, next));
     }
 
+    /** Palm angle above the paper, measured about the spine from the side the sheet starts on. */
+    public static float pageAngle(float across, float aboveSpine) {
+        return (float) Math.atan2(Math.max(0.0F, aboveSpine), across);
+    }
+
+    /** How much of the sheet's arc the palm has carried it through, including motion back toward its original side. */
+    public static float pageTravel(float grabbedAt, float angle, float arc) {
+        return Math.max(0.0F, Math.min(1.0F, (angle - grabbedAt) / arc));
+    }
+
     /** How many pages a held arrow has turned once it has been held {@code seconds}: one at once, then more and more quickly. */
     public static int turnsDue(float seconds) {
         if (seconds < REPEAT_DELAY) {

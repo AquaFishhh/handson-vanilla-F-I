@@ -6,6 +6,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import com.pockyl.handson_vanilla.client.HeldWrittenBook;
 
 import com.pockyl.handson_vanilla.client.EmiSidebar;
 import com.pockyl.handson_vanilla.client.HandsOnVanillaClient;
@@ -20,6 +22,11 @@ final class NeoForgeClient {
     }
 
     static void init(IEventBus modBus) {
+        NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent event) -> {
+            if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+                HeldWrittenBook.render(event.getPoseStack(), event.getCamera().getPosition());
+            }
+        });
         // A recipe viewer draws its list after the screen: moved right by what is left of the slide (ViewerSlide).
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (ScreenEvent.Render.Post event) -> {
             float offset = ViewerSlide.offset(event.getScreen());

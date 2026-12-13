@@ -5,16 +5,20 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
+import com.pockyl.diegesis.api.client.StationView;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * The mod's book ({@link EnchantingBookModel}, through {@link OpenBook}) where vanilla draws its own: hovering over every enchanting
  * table and lying on every lectern with a book, in vanilla's place, pose and animation, so the book in the world is the one read at
  * the station: one book, wherever it is seen. Its loose sheets stand where vanilla's flipping pages are: the table's are covered in
- * runes ({@link RunePages}, the pages the station opens on), the lectern's are blank.
+ * runes ({@link RunePages}, the pages the station opens on), and the lectern shows the written book it holds.
  */
 public final class WorldBooks {
     /**
@@ -23,9 +27,26 @@ public final class WorldBooks {
      */
     public static final float SCALE = 0.8F;
 
-    /** One book for every lectern, one for every table: they keep no state of their own (no turn, no riffle is ever started). */
-    private static final OpenBook BOOK = new OpenBook(1, 1, (canvas, page, resting) -> {
-    });
+    private static final Map<LecternBlockEntity, LecternText> LECTERNS = new WeakHashMap<>();
+
+    private static final class LecternText {
+        final WrittenPages pages = new WrittenPages();
+        final OpenBook book = new OpenBook(WrittenPages.WIDTH, WrittenPages.HEIGHT, pages::paint);
+        boolean fromMenu;
+    }
+
+    static void remember(StationView view, ItemStack stack, int page) {
+        if (view != null && !stack.isEmpty() && view.level().getBlockEntity(view.pos()) instanceof LecternBlockEntity lectern) {
+            LecternText text = LECTERNS.computeIfAbsent(lectern, ignored -> new LecternText());
+            text.pages.read(stack);
+            text.book.jumpTo(page / 2);
+            text.fromMenu = true;
+        }
+    }
+
+    public static void forget(LecternBlockEntity lectern) {
+        LECTERNS.remove(lectern);
+    }
     private static final OpenBook TABLE_BOOK = new OpenBook(RunePages.UNITS_WIDE, RunePages.UNITS_HIGH, (canvas, page, resting) -> {
     });
     /** How strong the table book's runes are near, and from how far (blocks) they fade out to none: far off they only flicker. */
@@ -71,7 +92,15 @@ public final class WorldBooks {
     }
 
     /** As {@code LecternRenderer} draws the book of a lectern that has one, in block units. */
-    public static void drawLectern(BlockState state, PoseStack poseStack, MultiBufferSource buffers, int light) {
+    public static void drawLectern(LecternBlockEntity lectern, PoseStack poseStack, MultiBufferSource buffers, int light) {
+        var state = lectern.getBlockState();
+        LecternText text = LECTERNS.computeIfAbsent(lectern, ignored -> new LecternText());
+        if (!lectern.getBook().isEmpty()) {
+            text.pages.read(lectern.getBook());
+            text.book.jumpTo(lectern.getPage() / 2);
+        } else if (!text.fromMenu) {
+            text.pages.read(ItemStack.EMPTY);
+        }
         poseStack.pushPose();
         poseStack.translate(0.5F, 1.0625F, 0.5F);
         poseStack.mulPose(Axis.YP.rotationDegrees(-state.getValue(LecternBlock.FACING).getClockWise().toYRot()));
@@ -79,7 +108,8 @@ public final class WorldBooks {
         poseStack.translate(0.0F, -0.125F, 0.0F);
         // Vanilla's lectern pose: setupAnim(0, 0.1, 0.9, 1.2).
         float open = 1.25F * 1.2F;
-        draw(BOOK, poseStack, buffers, light, open, open - open * 2.0F * 0.1F, open - open * 2.0F * 0.9F);
+        poseStack.scale(SCALE / 16.0F, SCALE / 16.0F, SCALE / 16.0F);
+        text.book.draw(poseStack, buffers, light, open, 1.38F, -1.38F, 1.0F, 1.0F);
         poseStack.popPose();
     }
 

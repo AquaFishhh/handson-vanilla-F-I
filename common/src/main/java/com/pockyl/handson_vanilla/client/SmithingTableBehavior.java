@@ -119,7 +119,6 @@ final class SmithingTableBehavior implements StationBehavior {
     private final HoveringResult result = new HoveringResult(RESULT_SIZE);
     /** Tracked hands: the hammer taken from where it lies into the main hand, the work struck by swinging it. */
     private final HandHammer hammerInHand = new HandHammer(HAMMER);
-    private boolean hammerTaken;
     private final StationHands.SlotWatch watch = new StationHands.SlotWatch(TEMPLATE, "template", BASE, "base", ADDITION, "addition");
     /** With Polymorph: what else the plate's pieces make lies beside the result, a click makes it the result. */
     private final RecipeChoice choice = new RecipeChoice(false, 2.4F, 35.0F);
@@ -268,49 +267,51 @@ final class SmithingTableBehavior implements StationBehavior {
         handBlows(view, dt);
     }
 
-    /**
-     * Tracked hands (VR): the hammer gripped where it lies stays in the main hand while it is shut, and a swing down onto the gear
-     * is the strike, with the mouse's click on the result; opened, the hand lays the hammer back.
-     */
+    /** The hammer in VR uses the same weighted blows as the anvil. Only a genuine blow can finish the job. */
     private void handBlows(StationView view, float dt) {
-        com.pockyl.diegesis.api.client.TrackedHand hand = view.trackedHand(net.minecraft.world.InteractionHand.MAIN_HAND).orElse(null);
-        if (hammerTaken && (hand == null || !hand.closed() || !hand.stack().isEmpty() || phase != Phase.LYING)) {
-            hammerTaken = false;
+        var hand = view.trackedHand(net.minecraft.world.InteractionHand.MAIN_HAND).orElse(null);
+        SmithingMenu menu = smithing(view);
+        ItemStack result = menu == null ? ItemStack.EMPTY : menu.getSlot(RESULT_SLOT).getItem();
+        boolean ready = hand != null && hand.stack().isEmpty() && (phase == Phase.LYING || phase == Phase.LAYING)
+                && canTake(view, false);
+        if (!ItemStack.matches(result, workResult)) {
+            workResult = result.copy();
+            worked = 0.0F;
         }
-        if (!hammerTaken) {
+        if (!ready) {
             if (hammerInHand.drop() && phase == Phase.LYING) {
                 pose(view, REST, REST_TURN, LAY_DOWN, true);
                 to(Phase.LAYING);
-                StationHands.play(view, SoundEvents.ITEM_FRAME_ADD_ITEM, HAMMER, 0.2F, 0.9F);
+            }
+            if (hand == null || result.isEmpty()) {
+                worked = 0.0F;
             }
             return;
         }
-        float blow = hammerInHand.frame(view, hand, new Vector3f(ANVIL).add(0.0F, GEAR_TOP, 0.0F), WORK_REACH, dt);
-        if (blow > 0.0F) {
+        Vector3f at = new Vector3f(ANVIL).add(0.0F, GEAR_TOP, 0.0F);
+        float strength = hammerInHand.frame(view, hand, at, WORK_REACH, dt);
+        if (strength <= 0.0F) {
+            return;
+        }
+        worked += strength;
+        if (worked >= WORK) {
+            worked = 0.0F;
             strikeAll = false;
             blow(view);
-            if (!hammerInHand.held()) {
-                // Not held by the other hand, the gear jumps about under the blow.
-                view.node(BASE).ifPresent(node -> node.shake(0.7F, 0.14F));
-            }
+            return;
+        }
+        StationHands.play(view, SoundEvents.NETHERITE_BLOCK_HIT, BASE, 0.14F + 0.2F * strength, 1.3F);
+        view.spawnParticles(DiegesisParticles.SPARK, at, new Vector3f(0.0F, 10.0F, 0.0F), 7.0F,
+                4 + Math.round(8 * strength), SPARK_COLOR);
+        if (!hammerInHand.held()) {
+            view.node(BASE).ifPresent(node -> node.shake(0.55F * strength, 0.12F));
         }
     }
 
-    /** How far round the gear's middle a blow by hand lands, in pixels. */
     private static final float WORK_REACH = 4.0F;
-
-    /** A grip of the main hand on the lying hammer takes it into that hand; false when it is no tracked hand's to take. */
-    private boolean takeHammer(StationView view) {
-        boolean free = view.trackedHand(net.minecraft.world.InteractionHand.MAIN_HAND).map(hand -> hand.closed() && hand.stack().isEmpty())
-                .orElse(false);
-        if (!free || phase != Phase.LYING && phase != Phase.LAYING) {
-            return false;
-        }
-        to(Phase.LYING);
-        hammerTaken = true;
-        StationHands.play(view, SoundEvents.ITEM_FRAME_REMOVE_ITEM, HAMMER, 0.2F, 0.9F);
-        return true;
-    }
+    private static final float WORK = 2.2F;
+    private float worked;
+    private ItemStack workResult = ItemStack.EMPTY;
 
     /** A click on the hammer or on the result: a strike, or after the one under way. */
     private void strike(StationView view, boolean all) {
@@ -479,15 +480,10 @@ final class SmithingTableBehavior implements StationBehavior {
 
     @Override
     public void onEvent(StationView view, SceneEvent event) {
-        if (event instanceof SceneEvent.Click click && HAMMER.equals(click.node()) && takeHammer(view)) {
-            return;
-        }
-        if (event instanceof SceneEvent.Click click && RESULT.equals(click.node()) && hammerTaken) {
-            // The hammer is in the hand: the gear is struck with it, not by reaching for the result.
-            return;
-        }
         if (event instanceof SceneEvent.Click click && (HAMMER.equals(click.node()) || RESULT.equals(click.node()))) {
-            strike(view, Screen.hasShiftDown());
+            if (view.trackedHand().isEmpty()) {
+                strike(view, Screen.hasShiftDown());
+            }
         } else if (event instanceof SceneEvent.Click click && RecipeChoice.place(click.node()) >= 0) {
             choice.click(view, RecipeChoice.place(click.node()));
         }
@@ -497,7 +493,9 @@ final class SmithingTableBehavior implements StationBehavior {
     @Override
     public boolean onItemClick(StationView view, String node, ItemStack stack, int button, boolean shift) {
         if (HAMMER.equals(node) || RESULT.equals(node)) {
-            strike(view, shift);
+            if (view.trackedHand().isEmpty()) {
+                strike(view, shift);
+            }
             return true;
         }
         if (RecipeChoice.place(node) >= 0) {

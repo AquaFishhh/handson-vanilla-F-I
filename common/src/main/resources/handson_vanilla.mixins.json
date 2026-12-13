@@ -3,7 +3,11 @@
   "minVersion": "0.8",
   "package": "com.pockyl.handson_vanilla.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": ["LecternContentSyncMixin"],
   "client": [
+    "HeldBookGripMixin",
+    "HeldBookRenderMixin",
+    "RecipeBookGripMixin",
     "AnvilSoundMixin",
     "EnchantTableBookMixin",
     "BlastFurnaceParticlesMixin",

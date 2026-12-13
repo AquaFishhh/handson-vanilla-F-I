@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +37,7 @@ import com.pockyl.diegesis.api.client.DiegesisClient;
 import com.pockyl.diegesis.api.client.NodePainter;
 import com.pockyl.diegesis.api.client.NodeView;
 import com.pockyl.diegesis.api.client.StationView;
+import com.pockyl.diegesis.api.client.TrackedHand;
 import com.pockyl.diegesis.api.scene.Transform;
 import com.pockyl.handson_vanilla.BookMath;
 import com.pockyl.handson_vanilla.HandsOnVanilla;
@@ -53,7 +55,7 @@ import java.util.Optional;
  * it and size it by its top right corner, as in Hands-On Delight; that size and place are the hanging book's only, kept on the client
  * beside the open or shut key, and the book lying on the table and the one handed over to a neighbour go as they always did.
  */
-final class RecipeBook implements NodePainter {
+public final class RecipeBook implements NodePainter {
     /** The page's paper, a unit to a texel, and the ribbon beside it. */
     private static final ResourceLocation PAPER = HandsOnVanilla.id("textures/entity/recipe_book_paper.png");
     /**
@@ -92,6 +94,10 @@ final class RecipeBook implements NodePainter {
     private static final long TURN_SOUND_GAP = 80L;
     /** How far a turning sheet has gone over when the list it uncovers takes the cursor. */
     private static final float FLIP_LIVE = 0.6F;
+    private static final float PAGE_EDGE = 1.15F;
+    private static final float PAGE_INNER_GRAB = 0.68F;
+    private static final float PAGE_GRAB_DEPTH = 1.5F;
+    private static final float PAGE_RELEASE = 0.5F;
     /** Over the paper, in units: wells, then what lies on them, then what covers that. */
     private static final float WELL_LIFT = 0.3F;
     private static final float ITEM_LIFT = 1.2F;
@@ -262,6 +268,13 @@ final class RecipeBook implements NodePainter {
     private long lastTurnSound;
     /** What the left page listed when the running flip started: the sheet turned over shows it, not the list that is there now. */
     private Leaf flipFrom;
+    private PageGrip pageGrip;
+    private boolean handFlip;
+    private boolean returningPage;
+
+    private record PageGrip(InteractionHand hand, int from, float angle) {
+    }
+
     /** An arrow held down: the way it turns (0: none), since when, and how many pages it has turned. */
     private int leafing;
     private float leafSince;
@@ -718,6 +731,7 @@ final class RecipeBook implements NodePainter {
             read(view, true);
             restore(view);
         } else {
+            clearPageGrip();
             openPlace = null;
             leafing = 0;
             endSearch();
@@ -799,6 +813,7 @@ final class RecipeBook implements NodePainter {
      * book takes its place and flies from here to there with the camera. Leaving, it closes and goes away as the camera flies back.
      */
     void shut(StationView view) {
+        clearPageGrip();
         if (hold != null) {
             letGo();
         }
@@ -1113,6 +1128,9 @@ final class RecipeBook implements NodePainter {
 
     /** A sheet starts to go over, {@code way} 1 forward, -1 back; quick ones (soon after the last) are quicker and softer. */
     private void startFlip(int way, boolean quick) {
+        pageGrip = null;
+        returningPage = false;
+        handFlip = false;
         flip = 0.0F;
         flipWay = way > 0 ? 1 : -1;
         flipTime = quick ? FLIP_QUICK : FLIP_TIME;
@@ -1220,6 +1238,7 @@ final class RecipeBook implements NodePainter {
             return;
         }
         if (!shown()) {
+            clearPageGrip();
             node.setVisible(false);
             return;
         }
@@ -1278,7 +1297,7 @@ final class RecipeBook implements NodePainter {
             turnSound();
         }
         open = Mth.clamp(open + (opening ? dt : -dt) / OPEN_TIME, 0.0F, 1.0F);
-        flip = Math.min(1.0F, flip + dt / flipTime);
+        followPageGrip(view, node, dt);
         // Grows and opens where it hangs, breathing a little.
         float eased = eased();
         reach = Mth.lerp(Math.min(1.0F, dt * 12.0F), reach, node.isHovered() && !wanted ? 1.0F : 0.0F);
@@ -1335,6 +1354,100 @@ final class RecipeBook implements NodePainter {
         if (!Objects.equals(wantedTip, tip)) {
             tip = wantedTip;
             node.setTooltip(tip);
+        }
+    }
+
+    /** Reaches the actual raised sheet, including the part above the cover's collider. */
+    public boolean reachesPage(StationView view, NodeView node, InteractionHand side) {
+        return pageGrab(view, node, side) != null;
+    }
+
+    /** Takes a sheet with an empty tracked hand. The rest of the cover can still be carried. */
+    public boolean grabPage(StationView view, NodeView node, InteractionHand side) {
+        Vector3f palm = pageGrab(view, node, side);
+        if (palm == null || !view.trackedHand(side).orElseThrow().closed()) {
+            return false;
+        }
+        int way = palm.x < 0.0F ? 1 : -1;
+        pageGrip = new PageGrip(side, page, BookMath.pageAngle(-way * palm.x, palm.y));
+        flip = 0.0F;
+        flipWay = way;
+        flipTime = FLIP_QUICK;
+        handFlip = true;
+        leafing = 0;
+        previewed = null;
+        return true;
+    }
+
+    private Vector3f pageGrab(StationView view, NodeView node, InteractionHand side) {
+        if (!wanted || !node.isVisible() || open < 1.0F || flip < 1.0F || pageGrip != null || returningPage) {
+            return null;
+        }
+        TrackedHand hand = view.trackedHand(side).orElse(null);
+        if (hand == null || !hand.stack().isEmpty()) {
+            return null;
+        }
+        Vector3f palm = pagePalm(node, hand);
+        float edge = PAGE_WIDTH * Mth.cos(pageTilt());
+        float across = Math.abs(palm.x);
+        float above = palm.y - across * (float) Math.tan(pageTilt());
+        int way = palm.x < 0.0F ? 1 : -1;
+        return across >= edge * PAGE_INNER_GRAB && across <= edge + PAGE_EDGE && Math.abs(above) <= PAGE_GRAB_DEPTH
+                && Math.abs(palm.z) <= PAGE_HEIGHT / 2.0F + 0.55F && BookMath.turned(page, way, pages(), false) != page
+                ? palm : null;
+    }
+
+    private Vector3f pagePalm(NodeView node, TrackedHand hand) {
+        Vector3f palm = new Matrix4f(node.sceneMatrix()).invert().transformPosition(hand.position(), new Vector3f());
+        palm.y -= foldHeight();
+        return palm;
+    }
+
+    private void followPageGrip(StationView view, NodeView node, float dt) {
+        if (pageGrip == null) {
+            if (returningPage) {
+                flip = Math.max(0.0F, flip - dt / flipTime);
+                if (flip == 0.0F) {
+                    clearPageGrip();
+                }
+            } else {
+                flip = Math.min(1.0F, flip + dt / flipTime);
+            }
+            return;
+        }
+        PageGrip grip = pageGrip;
+        int target = BookMath.turned(page, flipWay, pages(), false);
+        if (!wanted || !node.isVisible() || open < 1.0F || page != grip.from() || target == page) {
+            clearPageGrip();
+            return;
+        }
+        TrackedHand hand = view.trackedHand(grip.hand()).orElse(null);
+        if (hand != null) {
+            Vector3f palm = pagePalm(node, hand);
+            float angle = BookMath.pageAngle(-flipWay * palm.x, palm.y);
+            flip = BookMath.pageTravel(grip.angle(), angle, Mth.PI - 2.0F * pageTilt());
+            if (hand.closed() && hand.stack().isEmpty()) {
+                return;
+            }
+        }
+        pageGrip = null;
+        if (hand != null && hand.stack().isEmpty() && flip >= PAGE_RELEASE) {
+            flipFrom = leafNow();
+            page = target;
+            rememberPage();
+            lastTurn = time;
+            turnSound();
+        } else {
+            returningPage = true;
+        }
+    }
+
+    private void clearPageGrip() {
+        if (pageGrip != null || returningPage) {
+            pageGrip = null;
+            returningPage = false;
+            handFlip = false;
+            flip = 1.0F;
         }
     }
 
@@ -1877,7 +1990,7 @@ final class RecipeBook implements NodePainter {
     }
 
     private void followCursor(StationView view) {
-        if (open < 1.0F) {
+        if (open < 1.0F || pageGrip != null || returningPage) {
             return;
         }
         // The pages rise from the fold towards their outer edges: the cursor's ray meets a page above the fold's plane, the higher
@@ -2098,6 +2211,9 @@ final class RecipeBook implements NodePainter {
      * book in the hand (by its top right corner to size it), and a right click there puts it back to its own size and place.
      */
     void click(StationView view, int button) {
+        if (pageGrip != null || returningPage) {
+            return;
+        }
         int foot = footSide();
         if (typing && !overSlip && !overSearch) {
             // A click anywhere else ends the typing, and does what it does.
@@ -2290,13 +2406,17 @@ final class RecipeBook implements NodePainter {
      */
     private void spread(PoseStack poseStack, MultiBufferSource buffers, float tilt, float height) {
         Leaf now = leafNow();
-        if (flip >= 1.0F) {
+        boolean preview = pageGrip != null || returningPage;
+        if (!preview && flip >= 1.0F) {
             side(poseStack, buffers, true, tilt, height, now, true);
             side(poseStack, buffers, false, -tilt, height, now, true);
             return;
         }
-        Leaf from = flipFrom == null ? now : flipFrom;
-        float over = flip * flip * (3.0F - 2.0F * flip);
+        Leaf from = preview || flipFrom == null ? now : flipFrom;
+        if (preview) {
+            now = new Leaf(listed(), BookMath.turned(page, flipWay, pages(), false), opened() != null);
+        }
+        float over = handFlip ? flip : flip * flip * (3.0F - 2.0F * flip);
         // Forward the old list stays on the left until the sheet covers it with the new one; back the old list itself lifts off.
         boolean forward = flipWay > 0;
         side(poseStack, buffers, true, tilt, height, forward ? from : now, true);
@@ -2324,7 +2444,8 @@ final class RecipeBook implements NodePainter {
         canvas.rect(left ? UNITS_WIDE - FOLD_WIDTH : 0.0F, 0.0F, FOLD_WIDTH, UNITS_HIGH, 0.1F, FOLD);
         canvas.rect(left ? UNITS_WIDE - 2.0F : 0.0F, 0.0F, 2.0F, UNITS_HIGH, 0.15F, FOLD);
         // Only the resting pages answer the cursor: a sheet going over shows what it holds, unlit.
-        boolean live = resting && (flip >= 1.0F || !left || leaf.page() == page && leaf.card() == (opened() != null));
+        boolean live = resting && pageGrip == null && !returningPage
+                && (flip >= 1.0F || !left || leaf.page() == page && leaf.card() == (opened() != null));
         if (left) {
             if (resting) {
                 drawTabs(canvas);

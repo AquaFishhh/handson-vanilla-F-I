@@ -25,7 +25,9 @@ abstract class LecternBookMixin {
         }
         var state = entity.getBlockState();
         if (state.hasProperty(LecternBlock.HAS_BOOK) && state.getValue(LecternBlock.HAS_BOOK)) {
-            WorldBooks.drawLectern(state, poseStack, buffers, light);
+            WorldBooks.drawLectern(entity, poseStack, buffers, light);
+        } else {
+            WorldBooks.forget(entity);
         }
         callback.cancel();
     }

@@ -66,6 +66,11 @@ repositories {
     }
 }
 
+dependencies {
+    // The loaders provide MixinExtras at runtime; book gestures chain when both Hands-On mods are installed.
+    compileOnly 'io.github.llamalad7:mixinextras-common:0.4.1'
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }

@@ -135,6 +135,10 @@ final class OpenBook {
     /** The spread the running turn started from: the sheet going over shows its page, whatever the book shows now. */
     private int fromSpread;
     private float flip = 1.0F;
+    private Integer draggedSpread;
+    private float dragged;
+    private boolean returningSheet;
+    private boolean linearFlip;
     private int flipWay = 1;
     private float flipTime = FLIP_TIME;
     private float time;
@@ -176,12 +180,57 @@ final class OpenBook {
     }
 
     boolean isFlipping() {
-        return flip < 1.0F;
+        return flip < 1.0F || draggedSpread != null;
     }
 
     void frame(float dt) {
         time += dt;
+        if (returningSheet) {
+            dragged = Math.max(0.0F, dragged - dt / FLIP_QUICK);
+            if (dragged == 0.0F) {
+                cancelHandTurn();
+            }
+        }
         flip = Math.min(1.0F, flip + dt / flipTime);
+    }
+
+    boolean startHandTurn(int to) {
+        if (isFlipping() || isRiffling() || to == spread) {
+            return false;
+        }
+        draggedSpread = to;
+        dragged = 0.0F;
+        return true;
+    }
+
+    boolean isHandTurning() {
+        return draggedSpread != null && !returningSheet;
+    }
+
+    void dragHandTurn(float progress) {
+        dragged = Mth.clamp(progress, 0.0F, 1.0F);
+    }
+
+    int finishHandTurn(boolean tracked) {
+        if (!isHandTurning()) {
+            return -1;
+        }
+        if (!tracked || dragged < 0.5F) {
+            returningSheet = true;
+            return -1;
+        }
+        int to = draggedSpread;
+        float progress = dragged;
+        cancelHandTurn();
+        turnTo(to, true);
+        flip = progress;
+        linearFlip = true;
+        return to;
+    }
+
+    void cancelHandTurn() {
+        draggedSpread = null;
+        returningSheet = false;
     }
 
     /**
@@ -271,6 +320,7 @@ final class OpenBook {
 
     /** Shows {@code to} at once, no sheet going over: the book opened somewhere else, or caught up with the server. */
     void jumpTo(int to) {
+        cancelHandTurn();
         spread = to;
         fromSpread = to;
         flip = 1.0F;
@@ -284,6 +334,8 @@ final class OpenBook {
         fromSpread = isFlipping() && flip < 0.5F ? fromSpread : spread;
         flipWay = to > spread ? 1 : -1;
         spread = to;
+        cancelHandTurn();
+        linearFlip = false;
         flipTime = quick || time - lastTurn < QUICK_GAP ? FLIP_QUICK : FLIP_TIME;
         flip = 0.0F;
         lastTurn = time;
@@ -321,7 +373,7 @@ final class OpenBook {
         model.render(poseStack, cloth, light, OverlayTexture.NO_OVERLAY, own);
         poseStack.popPose();
         float shown = ink * own;
-        int left0 = 2 * spread;
+        int left0 = 2 * (draggedSpread == null ? spread : draggedSpread);
         if (filler != null) {
             // A resting sheet lifted off its block of pages (the table's book flips its sheets) shows the page under it, written
             // too, never a bare block: on the right the next spread's right page, on the left the last spread's left page.
@@ -336,7 +388,7 @@ final class OpenBook {
             drawRiffle(poseStack, buffers, light, open, right, left, shown, own);
             return;
         }
-        if (flip >= 1.0F) {
+        if (flip >= 1.0F && draggedSpread == null) {
             sheet(poseStack, buffers, light, open, right, REST_LIFT, true, left0 + 1, true, shown, own);
             sheet(poseStack, buffers, light, open, left, REST_LIFT, true, left0, true, shown, own);
             if (spreadPainter != null && shown > 0.0F) {
@@ -351,12 +403,12 @@ final class OpenBook {
             }
             return;
         }
-        int from0 = 2 * fromSpread;
-        boolean forward = flipWay > 0;
+        int from0 = 2 * (draggedSpread == null ? fromSpread : spread);
+        boolean forward = draggedSpread == null ? flipWay > 0 : draggedSpread > spread;
         // Forward the old left page stays until the sheet covers it with the new one; back the old right page stays.
         sheet(poseStack, buffers, light, open, right, REST_LIFT, true, forward ? left0 + 1 : from0 + 1, false, shown, own);
         sheet(poseStack, buffers, light, open, left, REST_LIFT, true, forward ? from0 : left0, false, shown, own);
-        float over = flip * flip * (3.0F - 2.0F * flip);
+        float over = draggedSpread != null ? dragged : linearFlip ? flip : flip * flip * (3.0F - 2.0F * flip);
         float turn = forward ? Mth.lerp(over, right, left) : Mth.lerp(over, left, right);
         int page = turn > 0.0F ? (forward ? from0 + 1 : left0 + 1) : (forward ? left0 : from0);
         sheet(poseStack, buffers, light, open, turn, SHEET_LIFT, false, page, false, shown, own);
