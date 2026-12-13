@@ -26,7 +26,7 @@ import com.pockyl.handson_vanilla.HandsOnVanilla;
 /**
  * What a strike makes, hovering over the work, bobbing and swaying to the camera; it grows in when it first appears, so the
  * thing to click announces itself, and under the cursor it lights up, swells a little and shows its tooltip. And the piece just
- * struck, rising off the work for a moment where it was made. Where the result's wear matters (the anvil) its durability bar
+ * struck, rising off the work for a moment where it was made. Where the result's wear matters (the anvil, the grindstone, the smithing table) its durability bar
  * hangs under it, vanilla's bar turned to the camera, so the player reads how far the repair takes it before striking.
  */
 final class HoveringResult {

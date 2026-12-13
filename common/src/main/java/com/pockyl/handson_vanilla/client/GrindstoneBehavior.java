@@ -100,7 +100,7 @@ final class GrindstoneBehavior implements StationBehavior {
      */
     private boolean faceOn;
     private float side;
-    private final HoveringResult result = new HoveringResult(RESULT_SIZE);
+    private final HoveringResult result = new HoveringResult(RESULT_SIZE, true);
     /**
      * Tracked hands (VR): the hand that holds the wheel's rim, or null; where round the axle it was last frame (radians), and
      * how far the wheel has been turned by it since the last grind.

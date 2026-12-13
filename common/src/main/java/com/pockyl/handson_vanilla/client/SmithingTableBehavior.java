@@ -116,7 +116,7 @@ final class SmithingTableBehavior implements StationBehavior {
     /** What the last blow made, rising off the plate, and the station's clock at the blow. */
     private ItemStack forged = ItemStack.EMPTY;
     private float forgedAt;
-    private final HoveringResult result = new HoveringResult(RESULT_SIZE);
+    private final HoveringResult result = new HoveringResult(RESULT_SIZE, true);
     /** Tracked hands: the hammer taken from where it lies into the main hand, the work struck by swinging it. */
     private final HandHammer hammerInHand = new HandHammer(HAMMER);
     private boolean hammerTaken;

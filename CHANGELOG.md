@@ -11,6 +11,7 @@
 - Fixed: with Recipe Essentials the crafting table's recipe book was empty. When the server sends no recipe book, the book now shows every recipe.
 - Fixed: the game crashed on start with Just Enough Everything installed.
 - Fixed: the anvil showed no durability for the item being repaired; its durability bar now hangs under the result, so you see how far your materials take it.
+- Fixed: the grindstone and the smithing table showed no durability for their result either; a worn result now has its bar under it too.
 
 ## [1.3.0+1.21.1] - 2026-12-12
 - Books go into the chiseled bookshelf by hand: your arm takes the book to its slot and slides it in, or draws it out again. Players around see you do it too.
