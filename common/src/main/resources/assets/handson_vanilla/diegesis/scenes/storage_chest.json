@@ -1,0 +1,11 @@
+{
+  "work_plane": 7.66,
+  "idle_visible": false,
+  "camera": {"position": [8, 35, -23], "target": [8, 10, 8], "fov": 36, "interactive_at": 0.55},
+  "interface": {"hide_player": false, "inventory_panel": false, "sounds": false, "counts_on_top": false},
+  "inventory_drawer": {"layout": "hotbar", "always_open": true, "carry_size": 1.32},
+  "nodes": [
+    {"id": "interior", "pos": [8, 0, 8], "pickable": false, "hidden": true, "visual": {"model": "handson_vanilla:diegesis/storage/chest_inside", "lit_as_block": true}},
+    {"id": "slots", "template": "handson_vanilla:storage/items", "pos": [8, 7.66, 8], "hidden": true}
+  ]
+}

@@ -14,6 +14,7 @@ import com.pockyl.diegesis.api.station.StationType;
 import com.pockyl.handson_vanilla.HandsOnVanilla;
 import com.pockyl.handson_vanilla.client.hands.BlockHands;
 import com.pockyl.handson_vanilla.client.hands.MotionConfig;
+import com.pockyl.handson_vanilla.client.hands.StorageStations;
 
 import java.nio.file.Path;
 
@@ -72,6 +73,7 @@ public final class HandsOnVanillaClient {
         registerGlyphs();
         MotionConfig.load(configDir);
         BlockHands.init();
+        StorageStations.register();
         Diegesis.station(HandsOnVanilla.id("crafting_table"))
                 .blocks(Blocks.CRAFTING_TABLE)
                 // Visual Workbench's twins of every crafting table, vanilla's and other mods', which keep the grid in the table.

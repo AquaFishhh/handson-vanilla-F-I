@@ -132,7 +132,7 @@ final class ChestHands {
     }
 
     /** Whether it does not open, as far as the client can tell: a block or a cat on it. */
-    private static boolean isBlocked(Level level, BlockPos pos, BlockState state) {
+    static boolean isBlocked(Level level, BlockPos pos, BlockState state) {
         if (state.getBlock() instanceof ShulkerBoxBlock) {
             return level.getBlockEntity(pos) instanceof ShulkerBoxBlockEntity box
                     && box.getAnimationStatus() == ShulkerBoxBlockEntity.AnimationStatus.CLOSED
@@ -175,6 +175,9 @@ final class ChestHands {
 
     private static boolean open(AbstractClientPlayer player, InteractionHand click, BlockPos at, BlockState state, Vec3 touched) {
         BlockPos pos = at.immutable();
+        if (player == Minecraft.getInstance().player && (StorageStations.works(pos, state) || StorageStations.desktopStorage(player, pos, state))) {
+            return false;
+        }
         InteractionHand hand = BlockHands.free(player, click);
         Opened opened = new Opened(player, hand, pos, state, touched);
         Grip grip = grip(opened, true);

@@ -1,0 +1,32 @@
+{
+  "pickable": false,
+  "children": [
+    {"id": "cell_0", "pos": [-5.92, 0, -3.65], "slot": {"slot": "items[0]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_1", "pos": [-4.44, 0, -3.65], "slot": {"slot": "items[1]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_2", "pos": [-2.96, 0, -3.65], "slot": {"slot": "items[2]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_3", "pos": [-1.48, 0, -3.65], "slot": {"slot": "items[3]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_4", "pos": [0.0, 0, -3.65], "slot": {"slot": "items[4]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_5", "pos": [1.48, 0, -3.65], "slot": {"slot": "items[5]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_6", "pos": [2.96, 0, -3.65], "slot": {"slot": "items[6]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_7", "pos": [4.44, 0, -3.65], "slot": {"slot": "items[7]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_8", "pos": [5.92, 0, -3.65], "slot": {"slot": "items[8]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_9", "pos": [-5.92, 0, 0.0], "slot": {"slot": "items[9]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_10", "pos": [-4.44, 0, 0.0], "slot": {"slot": "items[10]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_11", "pos": [-2.96, 0, 0.0], "slot": {"slot": "items[11]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_12", "pos": [-1.48, 0, 0.0], "slot": {"slot": "items[12]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_13", "pos": [0.0, 0, 0.0], "slot": {"slot": "items[13]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_14", "pos": [1.48, 0, 0.0], "slot": {"slot": "items[14]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_15", "pos": [2.96, 0, 0.0], "slot": {"slot": "items[15]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_16", "pos": [4.44, 0, 0.0], "slot": {"slot": "items[16]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_17", "pos": [5.92, 0, 0.0], "slot": {"slot": "items[17]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_18", "pos": [-5.92, 0, 3.65], "slot": {"slot": "items[18]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_19", "pos": [-4.44, 0, 3.65], "slot": {"slot": "items[19]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_20", "pos": [-2.96, 0, 3.65], "slot": {"slot": "items[20]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_21", "pos": [-1.48, 0, 3.65], "slot": {"slot": "items[21]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_22", "pos": [0.0, 0, 3.65], "slot": {"slot": "items[22]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_23", "pos": [1.48, 0, 3.65], "slot": {"slot": "items[23]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_24", "pos": [2.96, 0, 3.65], "slot": {"slot": "items[24]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_25", "pos": [4.44, 0, 3.65], "slot": {"slot": "items[25]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_26", "pos": [5.92, 0, 3.65], "slot": {"slot": "items[26]", "size": 1.44, "item_size": 1.53, "display": "upright", "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}}
+  ]
+}

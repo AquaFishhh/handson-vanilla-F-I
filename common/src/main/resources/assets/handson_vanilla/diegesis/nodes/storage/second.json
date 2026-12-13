@@ -1,0 +1,32 @@
+{
+  "pickable": false,
+  "children": [
+    {"id": "cell_27", "pos": [-5.92, 0, -3.65], "slot": {"slot": "items[27]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_28", "pos": [-4.44, 0, -3.65], "slot": {"slot": "items[28]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_29", "pos": [-2.96, 0, -3.65], "slot": {"slot": "items[29]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_30", "pos": [-1.48, 0, -3.65], "slot": {"slot": "items[30]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_31", "pos": [0.0, 0, -3.65], "slot": {"slot": "items[31]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_32", "pos": [1.48, 0, -3.65], "slot": {"slot": "items[32]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_33", "pos": [2.96, 0, -3.65], "slot": {"slot": "items[33]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_34", "pos": [4.44, 0, -3.65], "slot": {"slot": "items[34]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_35", "pos": [5.92, 0, -3.65], "slot": {"slot": "items[35]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_36", "pos": [-5.92, 0, 0.0], "slot": {"slot": "items[36]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_37", "pos": [-4.44, 0, 0.0], "slot": {"slot": "items[37]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_38", "pos": [-2.96, 0, 0.0], "slot": {"slot": "items[38]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_39", "pos": [-1.48, 0, 0.0], "slot": {"slot": "items[39]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_40", "pos": [0.0, 0, 0.0], "slot": {"slot": "items[40]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_41", "pos": [1.48, 0, 0.0], "slot": {"slot": "items[41]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_42", "pos": [2.96, 0, 0.0], "slot": {"slot": "items[42]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_43", "pos": [4.44, 0, 0.0], "slot": {"slot": "items[43]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_44", "pos": [5.92, 0, 0.0], "slot": {"slot": "items[44]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_45", "pos": [-5.92, 0, 3.65], "slot": {"slot": "items[45]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_46", "pos": [-4.44, 0, 3.65], "slot": {"slot": "items[46]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_47", "pos": [-2.96, 0, 3.65], "slot": {"slot": "items[47]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_48", "pos": [-1.48, 0, 3.65], "slot": {"slot": "items[48]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_49", "pos": [0.0, 0, 3.65], "slot": {"slot": "items[49]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_50", "pos": [1.48, 0, 3.65], "slot": {"slot": "items[50]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_51", "pos": [2.96, 0, 3.65], "slot": {"slot": "items[51]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_52", "pos": [4.44, 0, 3.65], "slot": {"slot": "items[52]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}},
+    {"id": "cell_53", "pos": [5.92, 0, 3.65], "slot": {"slot": "items[53]", "size": 1.44, "item_size": 1.32, "count_facing": "camera"}, "collider": {"from": [-0.72, -0.5, -1.7], "to": [0.72, 0.65, 1.7]}}
+  ]
+}

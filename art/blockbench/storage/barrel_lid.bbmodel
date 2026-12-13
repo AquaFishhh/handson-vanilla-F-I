@@ -1,0 +1,314 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "barrel_lid",
+  "resolution": {
+    "width": 16,
+    "height": 16
+  },
+  "elements": [
+    {
+      "name": "Lid centre",
+      "from": [
+        3.3,
+        -1.05,
+        1.05
+      ],
+      "to": [
+        12.7,
+        -0.015,
+        14.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            3.3,
+            1.05,
+            12.7,
+            14.95
+          ],
+          "texture": 2
+        },
+        "down": {
+          "uv": [
+            3.3,
+            1.05,
+            12.7,
+            14.95
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "061809fc-34a0-5031-a7c2-db9113e4d3c5",
+      "origin": [
+        8,
+        0,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "box_uv": false
+    },
+    {
+      "name": "Lid left",
+      "from": [
+        1.05,
+        -1.05,
+        3.3
+      ],
+      "to": [
+        3.3,
+        -0.015,
+        12.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            1.05,
+            3.3,
+            3.3,
+            12.7
+          ],
+          "texture": 2
+        },
+        "down": {
+          "uv": [
+            1.05,
+            3.3,
+            3.3,
+            12.7
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "10e5380b-93a0-5706-85b4-5f2bc4f4afe7",
+      "origin": [
+        8,
+        0,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "box_uv": false
+    },
+    {
+      "name": "Lid right",
+      "from": [
+        12.7,
+        -1.05,
+        3.3
+      ],
+      "to": [
+        14.95,
+        -0.015,
+        12.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            12.7,
+            3.3,
+            14.95,
+            12.7
+          ],
+          "texture": 2
+        },
+        "down": {
+          "uv": [
+            12.7,
+            3.3,
+            14.95,
+            12.7
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "ae6ada74-71ec-55d6-9799-533609860503",
+      "origin": [
+        8,
+        0,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "box_uv": false
+    }
+  ],
+  "outliner": [
+    "061809fc-34a0-5031-a7c2-db9113e4d3c5",
+    "10e5380b-93a0-5706-85b4-5f2bc4f4afe7",
+    "ae6ada74-71ec-55d6-9799-533609860503"
+  ],
+  "textures": [
+    {
+      "id": "0",
+      "uuid": "1ea89368-9e1f-5322-89c3-cca57e93e720",
+      "name": "barrel_floor.png",
+      "folder": "storage",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "visible": true,
+      "mode": "bitmap",
+      "render_mode": "default",
+      "namespace": "handson_vanilla",
+      "relative_path": "../../../common/src/main/resources/assets/handson_vanilla/textures/block/storage/barrel_floor.png",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAiklEQVR42o1SwQ3EMAjDiB3a/QfF96BClJBc87IAYwzBdd3yfgASk2xxA6CqNbcjiIi7WyBVbbkkRxyAu4vIUzdWj+81DMmVCSCHBGA7u4mrN5I66h6Y1kTXkWqEpNZma9Fqz1qDv9jacsbzBX5M7+61u4N92U9VtpQ7jDQoxD/ZcapDi+rDHVr8Bzz9eFaX2OwTAAAAAElFTkSuQmCC"
+    },
+    {
+      "id": "1",
+      "uuid": "bcc30c54-2d01-53c0-84a0-33c553fcace1",
+      "name": "barrel_wall.png",
+      "folder": "storage",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "visible": true,
+      "mode": "bitmap",
+      "render_mode": "default",
+      "namespace": "handson_vanilla",
+      "relative_path": "../../../common/src/main/resources/assets/handson_vanilla/textures/block/storage/barrel_wall.png",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAkUlEQVR42n1RSxYDMQgKPk8xvf8xA12YWic/N/GhQkQ8z6e9A0DmkibcAZhZrZ0GWmskTZIklNiqAYhOC46J6RIuiWT91SSSf4uqn9bNvO4myfWLabIikZOU5FFe+bZGjYGqkB4ERcWHwip9z4dLa+3klW0vsO3+K6wurQfJNg906/pNofd+WSMRkh7P5Q4T/gXsDLcPKIsqAwAAAABJRU5ErkJggg=="
+    },
+    {
+      "id": "2",
+      "uuid": "b268534b-0a7a-547f-a107-b1c1452568a7",
+      "name": "barrel_top.png",
+      "folder": "storage",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "visible": true,
+      "mode": "bitmap",
+      "render_mode": "default",
+      "namespace": "minecraft",
+      "path": "assets/minecraft/textures/block/barrel_top.png"
+    }
+  ]
+}

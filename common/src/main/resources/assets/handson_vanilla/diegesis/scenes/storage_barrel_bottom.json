@@ -1,0 +1,12 @@
+{
+  "work_plane": -0.25,
+  "idle_visible": false,
+  "camera": {"position": [8, -12, -23], "target": [8, -0.25, 8], "fov": 36, "interactive_at": 0.55},
+  "interface": {"hide_player": false, "inventory_panel": false, "sounds": false, "counts_on_top": false},
+  "inventory_drawer": {"layout": "hotbar", "always_open": true, "carry_size": 1.32},
+  "nodes": [
+    {"id": "interior", "pos": [8, 8, 8], "pickable": false, "hidden": true, "visual": {"model": "handson_vanilla:diegesis/storage/barrel_shell", "lit_as_block": true}, "rotation": [180, 0, 0]},
+    {"id": "slots", "template": "handson_vanilla:storage/items", "pos": [8, 3.01, 8], "hidden": true, "rotation": [180, 0, 0]},
+    {"id": "removable_lid", "pos": [0, 0, 0], "pickable": false, "hidden": true, "visual": {"model": "handson_vanilla:diegesis/storage/barrel_lid"}}
+  ]
+}

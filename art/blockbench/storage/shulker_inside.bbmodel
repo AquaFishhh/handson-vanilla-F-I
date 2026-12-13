@@ -1,0 +1,420 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "shulker_inside",
+  "resolution": {
+    "width": 16,
+    "height": 16
+  },
+  "elements": [
+    {
+      "name": "Recessed floor",
+      "from": [
+        0.018,
+        -1.35,
+        0.018
+      ],
+      "to": [
+        15.982,
+        -1.07,
+        15.982
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "7bd25354-6092-5e94-b327-c6197ccba28f",
+      "origin": [
+        8,
+        0,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "box_uv": false
+    },
+    {
+      "name": "Left inner wall",
+      "from": [
+        0.018,
+        -1.07,
+        0.018
+      ],
+      "to": [
+        0.588,
+        0.023,
+        15.982
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        }
+      },
+      "type": "cube",
+      "uuid": "b650489d-8e8b-5d5f-ab1c-d74939a3a106",
+      "origin": [
+        8,
+        0,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "box_uv": false
+    },
+    {
+      "name": "Right inner wall",
+      "from": [
+        15.411999999999999,
+        -1.07,
+        0.018
+      ],
+      "to": [
+        15.982,
+        0.023,
+        15.982
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        }
+      },
+      "type": "cube",
+      "uuid": "67d3b305-7783-5a65-9595-e74e0980892d",
+      "origin": [
+        8,
+        0,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "box_uv": false
+    },
+    {
+      "name": "Front inner wall",
+      "from": [
+        0.588,
+        -1.07,
+        0.018
+      ],
+      "to": [
+        15.411999999999999,
+        0.023,
+        0.588
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        }
+      },
+      "type": "cube",
+      "uuid": "6166a8c1-e252-50af-b55f-e0e1f7ce91ae",
+      "origin": [
+        8,
+        0,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "box_uv": false
+    },
+    {
+      "name": "Back inner wall",
+      "from": [
+        0.588,
+        -1.07,
+        15.411999999999999
+      ],
+      "to": [
+        15.411999999999999,
+        0.023,
+        15.982
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 1
+        }
+      },
+      "type": "cube",
+      "uuid": "69518906-5bee-5947-896a-fd5927ca687f",
+      "origin": [
+        8,
+        0,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "box_uv": false
+    }
+  ],
+  "outliner": [
+    "7bd25354-6092-5e94-b327-c6197ccba28f",
+    "b650489d-8e8b-5d5f-ab1c-d74939a3a106",
+    "67d3b305-7783-5a65-9595-e74e0980892d",
+    "6166a8c1-e252-50af-b55f-e0e1f7ce91ae",
+    "69518906-5bee-5947-896a-fd5927ca687f"
+  ],
+  "textures": [
+    {
+      "id": "0",
+      "uuid": "451099f3-47c0-50f6-876b-0fa615a76404",
+      "name": "shulker_floor.png",
+      "folder": "storage",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "visible": true,
+      "mode": "bitmap",
+      "render_mode": "default",
+      "namespace": "handson_vanilla",
+      "relative_path": "../../../common/src/main/resources/assets/handson_vanilla/textures/block/storage/shulker_floor.png",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAU0lEQVR42mMUF5dgIAWwMDAwMDExEan6379/LBAWph5GRkY4+////xDVDAwMTAwkAhb8pmICkm2gvQYWZNfjcvfQ8AMxrqfMBkg6IVYD8aoZGBgAFnIYZfjShy4AAAAASUVORK5CYII="
+    },
+    {
+      "id": "1",
+      "uuid": "9bfd8f40-5274-5714-a0f5-11bf19b8b1ef",
+      "name": "shulker_wall.png",
+      "folder": "storage",
+      "width": 16,
+      "height": 16,
+      "uv_width": 16,
+      "uv_height": 16,
+      "visible": true,
+      "mode": "bitmap",
+      "render_mode": "default",
+      "namespace": "handson_vanilla",
+      "relative_path": "../../../common/src/main/resources/assets/handson_vanilla/textures/block/storage/shulker_wall.png",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAXklEQVR42q2QQQ7AIAgEgfAK+/9nyvSgaRpNW03ZE4dlZ0FLOWRHLiJmtuiOCAeAeUdVrxlobsBkU53QMu6pETFYe5dfhCEvlfDUO/uGuXce4b19BqHWuuIG/PObg06WUHUGgGgt7AAAAABJRU5ErkJggg=="
+    }
+  ]
+}
