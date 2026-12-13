@@ -33,6 +33,8 @@ public final class VanillaConfig {
             "lectern: a book on a lectern is read on the lectern. Off, it opens its vanilla screen.",
             "loom: the loom is worked at with your hands. Off, it opens its vanilla screen.",
             "cartography_table: the cartography table is worked at with your hands. Off, it opens its vanilla screen.",
+            "mounts: a horse's, donkey's, mule's, llama's or camel's saddle, armour and carpet are put on by hand (the chest",
+            "  keeps its vanilla screen). Off, their vanilla screen opens.",
             "recipe_book: the recipe book beside the crafting table. Off, there is none.",
             "book_recipes: which recipes the book shows. unlocked: those the player has unlocked, as the vanilla book. all: every",
             "  recipe. auto: all when Not Enough Recipe Book is installed (it empties the vanilla book), else unlocked.",
@@ -55,6 +57,7 @@ public final class VanillaConfig {
     private static boolean lectern = true;
     private static boolean loom = true;
     private static boolean cartographyTable = true;
+    private static boolean mounts = true;
     private static Path configDir = Path.of("config");
     private static float soundVolume = 1.0F;
 
@@ -87,6 +90,7 @@ public final class VanillaConfig {
         lectern = Boolean.parseBoolean(values.getProperty("lectern", Boolean.toString(lectern)).trim());
         loom = Boolean.parseBoolean(values.getProperty("loom", Boolean.toString(loom)).trim());
         cartographyTable = Boolean.parseBoolean(values.getProperty("cartography_table", Boolean.toString(cartographyTable)).trim());
+        mounts = Boolean.parseBoolean(values.getProperty("mounts", Boolean.toString(mounts)).trim());
         recipeBook = Boolean.parseBoolean(values.getProperty("recipe_book", Boolean.toString(recipeBook)).trim());
         String recipes = values.getProperty("book_recipes", bookRecipes).trim().toLowerCase(java.util.Locale.ROOT);
         if (recipes.equals("auto") || recipes.equals("unlocked") || recipes.equals("all")) {
@@ -122,6 +126,7 @@ public final class VanillaConfig {
             writer.write("lectern=" + lectern + "\n");
             writer.write("loom=" + loom + "\n");
             writer.write("cartography_table=" + cartographyTable + "\n");
+            writer.write("mounts=" + mounts + "\n");
             writer.write("recipe_book=" + recipeBook + "\n");
             writer.write("book_recipes=" + bookRecipes + "\n");
             writer.write("sound_volume=" + soundVolume + "\n");
@@ -182,6 +187,10 @@ public final class VanillaConfig {
         return cartographyTable;
     }
 
+    public static boolean mounts() {
+        return mounts;
+    }
+
 
     public static boolean recipeBook() {
         return recipeBook;
@@ -189,7 +198,8 @@ public final class VanillaConfig {
 
     /**
      * Whether the book shows every recipe, not only those the player has unlocked: asked for, or {@code auto} with a mod that empties
-     * the vanilla book (Not Enough Recipe Book, whose package moved between its versions).
+     * the vanilla book (Not Enough Recipe Book, whose package moved between its versions) or a server that sent no recipe book
+     * ({@link RecipeBookSent}).
      */
     public static boolean allRecipesInBook() {
         if (bookRecipes.equals("all")) {
@@ -197,6 +207,9 @@ public final class VanillaConfig {
         }
         if (bookRecipes.equals("unlocked")) {
             return false;
+        }
+        if (RecipeBookSent.keptBack()) {
+            return true;
         }
         if (bookEmptier == null) {
             bookEmptier = present("it.hurts.shatterbyte.nerb.common.NERB") || present("it.hurts.octostudios.nerb.common.NERB");

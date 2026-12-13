@@ -127,4 +127,9 @@ public final class ModGameTests {
         CartographyTests.cartographyCopiesLocksAndZooms(helper);
     }
 
+    @GameTest(template = "empty")
+    public static void mountMenuLayouts(GameTestHelper helper) {
+        MountTests.mountMenuLayouts(helper);
+    }
+
 }

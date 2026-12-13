@@ -19,10 +19,21 @@
     "JeiRecipesGuiMixin",
     "LecternBookMixin",
     "PolymorphListMixin",
+    "RecipeBookSentMixin",
     "ScreenShownMixin",
     "SmokerParticlesMixin",
     "StationInputMixin",
-    "StationRenderersMixin"
+    "StationRenderersMixin",
+    "AbstractHorseInvoker",
+    "CamelModelAccessor",
+    "IcyHorseVisibilityMixin",
+    "IcyTackLayerMixin",
+    "HorseModelAccessor",
+    "ModelPartChildrenAccessor",
+    "MobBodyArmorAccessor",
+    "MountArmorPreviewMixin",
+    "MountCarpetPreviewMixin",
+    "MountSaddlePreviewMixin"
   ],
   "injectors": {
     "defaultRequire": 0
