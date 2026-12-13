@@ -38,8 +38,12 @@ abstract class EmiApiMixin {
         }
     }
 
-    /** EMI opens recipe pages over container screens only: at a station of this mod they open over the station ({@code EmiSidebar}). */
-    @Inject(method = "setPages", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    /**
+     * EMI opens recipe pages over container screens only: at a station of this mod they open over the station ({@code EmiSidebar}).
+     * The full descriptor keeps other mods' copies of {@code EmiApi} with another {@code setPages} (Just Enough Everything) out.
+     */
+    @Inject(method = "setPages(Ljava/util/Map;Ldev/emi/emi/api/stack/EmiIngredient;)V", at = @At("HEAD"), cancellable = true,
+            remap = false, require = 0)
     private static void handson_vanilla$pagesAtStation(Map<EmiRecipeCategory, List<EmiRecipe>> pages, EmiIngredient stack,
             CallbackInfo ci) {
         if (EmiSidebar.openPages(pages, stack)) {

@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+- Fixed: the game crashed on start with Just Enough Everything installed.
+
 ## [1.3.0+1.21.1] - 2026-12-12
 - Books go into the chiseled bookshelf by hand: your arm takes the book to its slot and slides it in, or draws it out again. Players around see you do it too.
 - Hand animations for more of the world: doors, trapdoors, gates, levers, buttons, crops, flower pots, the composter, candles, cake and discs. Players around see them too.
