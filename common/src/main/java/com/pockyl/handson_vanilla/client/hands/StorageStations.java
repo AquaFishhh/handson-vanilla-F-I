@@ -269,16 +269,8 @@ public final class StorageStations {
         return view.type().id().getNamespace().equals(HandsOnVanilla.MOD_ID) && view.type().id().getPath().startsWith("storage_");
     }
 
-    public static boolean drawsInterior(Level level, BlockPos pos, BlockState state) {
-        if (level != Minecraft.getInstance().level) {
-            return false;
-        }
-        BlockPos at = anchor(pos, state);
-        StationView tracked = HandsSession.openAt(at);
-        if (tracked != null && tracked.isFocused() && storage(tracked)) {
-            return true;
-        }
-        return DiegesisClient.focusedStation().filter(view -> view.pos().equals(at) && view.isFocused() && storage(view)).isPresent();
+    public static boolean shadesInterior(Level level, BlockState state) {
+        return level != null && level == Minecraft.getInstance().level && enabledKind(state) != null;
     }
 
     /** The native renderer still owns textures and its final server-driven resting pose. */
@@ -460,10 +452,7 @@ public final class StorageStations {
             return kind == Kind.BARREL && BarrelLids.returning(view);
         }
 
-        private void show(StationView view, boolean open) {
-            if (kind != Kind.BARREL) {
-                view.node("interior").ifPresent(node -> node.setVisible(open));
-            }
+        private static void show(StationView view, boolean open) {
             view.node("slots").ifPresent(node -> node.setVisible(open));
             view.node("second").ifPresent(node -> node.setVisible(open));
         }

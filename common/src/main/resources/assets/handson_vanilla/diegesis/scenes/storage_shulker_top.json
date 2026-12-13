@@ -1,11 +1,10 @@
 {
-  "work_plane": 8.3,
+  "work_plane": 8.18,
   "idle_visible": false,
   "camera": {"position": [26, 11.7, -9], "target": [8, 8.3, 8], "fov": 44, "interactive_at": 0.55},
   "interface": {"hide_player": false, "inventory_panel": false, "sounds": false, "counts_on_top": false},
   "inventory_drawer": {"layout": "hotbar", "always_open": true, "carry_size": 1.32},
   "nodes": [
-    {"id": "interior", "pos": [8, 8, 8], "pickable": false, "hidden": true, "visual": {"model": "handson_vanilla:diegesis/storage/shulker_inside", "lit_as_block": true}},
-    {"id": "slots", "template": "handson_vanilla:storage/shulker_items", "pos": [8, 7.03, 8], "hidden": true}
+    {"id": "slots", "template": "handson_vanilla:storage/shulker_items", "pos": [8, 8.18, 8], "hidden": true}
   ]
 }

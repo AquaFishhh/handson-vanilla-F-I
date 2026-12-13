@@ -5,7 +5,6 @@
   "interface": {"hide_player": false, "inventory_panel": false, "sounds": false, "counts_on_top": false},
   "inventory_drawer": {"layout": "hotbar", "always_open": true, "carry_size": 1.32},
   "nodes": [
-    {"id": "interior", "pos": [8, 8, 8], "pickable": false, "hidden": true, "visual": {"model": "handson_vanilla:diegesis/storage/shulker_inside", "lit_as_block": true}, "rotation": [-90, 0, 0]},
-    {"id": "slots", "template": "handson_vanilla:storage/shulker_items", "pos": [8, 8, 8.97], "hidden": true, "rotation": [-90, 0, 0]}
+    {"id": "slots", "template": "handson_vanilla:storage/shulker_items", "pos": [8, 8, 7.82], "hidden": true, "rotation": [-90, 0, 0]}
   ]
 }
